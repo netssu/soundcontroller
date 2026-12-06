@@ -525,6 +525,81 @@
       box-shadow: 0 0 0 3px rgba(35, 124, 116, 0.11);
     }
 
+    /* Música marcada com cor: faixa na esquerda e fundo levemente tingido */
+    .track-card.has-color {
+      border-left: 6px solid var(--mark);
+      padding-left: 10px;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--mark) 13%, var(--panel)), var(--panel) 70%);
+    }
+
+    .color-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--mark);
+      box-shadow: 0 0 0 2px var(--panel), 0 0 0 3px color-mix(in srgb, var(--mark) 60%, #000);
+    }
+
+    .color-menu {
+      position: fixed;
+      z-index: 60;
+      display: grid;
+      grid-template-columns: repeat(4, 28px);
+      gap: 8px;
+      padding: 10px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 30px rgba(20, 26, 28, 0.18);
+    }
+
+    .color-menu[hidden] {
+      display: none;
+    }
+
+    .color-swatch {
+      width: 28px;
+      height: 28px;
+      min-height: 0;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: var(--mark);
+      cursor: pointer;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .color-swatch.is-selected {
+      border-color: var(--panel);
+      box-shadow: 0 0 0 2px var(--ink);
+    }
+
+    .color-swatch:focus-visible,
+    .color-clear:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .color-clear {
+      grid-column: 1 / -1;
+      min-height: 30px;
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted, #5f6b68);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .color-clear:hover {
+      background: var(--panel-2);
+    }
+
     .play-button {
       width: 44px;
       height: 44px;
@@ -1837,6 +1912,7 @@
   </dialog>
 
   <div class="mini-player-pool" id="sfx-youtube-pool" aria-hidden="true"></div>
+  <div class="color-menu" id="color-menu" role="menu" aria-label="Cor da música" hidden></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
@@ -1845,6 +1921,17 @@
     const SAVE_INTERVAL_MS = 1200;
     const DEFAULT_MASTER_VOLUME = 82;
     const DEFAULT_FADE_MS = 1800;
+    // Cores para marcar músicas. Ficam só no navegador (não entram no exportar).
+    const TRACK_COLORS = [
+      { id: "red", label: "Vermelho", hex: "#d6455d" },
+      { id: "orange", label: "Laranja", hex: "#e07b2e" },
+      { id: "yellow", label: "Amarelo", hex: "#d9b21f" },
+      { id: "green", label: "Verde", hex: "#3a9a52" },
+      { id: "teal", label: "Azul-esverdeado", hex: "#21918c" },
+      { id: "blue", label: "Azul", hex: "#3b6fd4" },
+      { id: "purple", label: "Roxo", hex: "#8a55c9" },
+      { id: "pink", label: "Rosa", hex: "#d4589f" }
+    ];
 
     const dom = {
       playlistForm: document.querySelector("#playlist-form"),
@@ -1931,6 +2018,7 @@
     let pending = null; // { trackId, type, player? } — próxima faixa carregando
     let fadeInTrackId = null;
     let transitionKey = "";
+    let seekDragId = null;
     const fadingEngines = new Set(); // faixas anteriores saindo em fade
     let queue = null; // { playlistId, mode: "order" | "shuffle", order, currentId, advancingFrom, failures }
     let ytWaiters = [];
@@ -2123,6 +2211,11 @@
         await playTrack(track.id);
       }
 
+      if (action === "color-track") {
+        toggleColorMenu(button, track);
+        return;
+      }
+
       if (action === "rename-track") {
         const card = button.closest(".track-card");
         const target = card?.querySelector(".track-title");
@@ -2164,14 +2257,10 @@
       const track = findTrack(input.dataset.id);
       if (!track) return;
 
+      // Enquanto arrasta, só mostra o tempo; o pulo de verdade acontece ao soltar ("change").
       if (input.dataset.action === "seek-track") {
-        const seconds = Number(input.value);
-        track.time = seconds;
-        if (current.trackId === track.id) {
-          seekActive(seconds);
-        }
-        syncTimeViews();
-        queueSave();
+        seekDragId = track.id;
+        renderTrackTime(track, Number(input.value));
       }
 
       if (input.dataset.action === "volume-track") {
@@ -2186,9 +2275,18 @@
 
     dom.trackList.addEventListener("change", (event) => {
       const input = event.target;
-      if (input.dataset.action !== "loop-track") return;
       const track = findTrack(input.dataset.id);
       if (!track) return;
+      if (input.dataset.action === "seek-track") {
+        seekDragId = null;
+        const seconds = Number(input.value);
+        track.time = seconds;
+        if (current.trackId === track.id) seekActive(seconds);
+        else renderTrackTime(track, seconds);
+        queueSave();
+        return;
+      }
+      if (input.dataset.action !== "loop-track") return;
       track.loop = input.checked;
       if (current.trackId === track.id) syncAudioLoop();
       queueSave();
@@ -2566,6 +2664,7 @@
                 duration: Number(track.duration || 0),
                 volume: clamp(Number(track.volume ?? 100), 0, 100),
                 loop: Boolean(track.loop),
+                color: TRACK_COLORS.some((entry) => entry.id === track.color) ? track.color : "",
                 createdAt: Number(track.createdAt || Date.now())
               };
             }).filter((track) => track.url)
@@ -2674,6 +2773,8 @@
       } else if (!selected.tracks.length) {
         dom.trackList.innerHTML = `<div class="empty-state">Nenhuma música nesta playlist.</div>`;
       } else {
+        // A lista é recriada: uma barra que estava sendo arrastada deixa de existir.
+        seekDragId = null;
         dom.trackList.innerHTML = selected.tracks.map((track) => trackTemplate(track)).join("");
       }
 
@@ -2806,8 +2907,10 @@
       const playIcon = isLoading
         ? `<span class="spinner" aria-hidden="true"></span>`
         : `<i data-lucide="${isPlaying ? "pause" : "play"}"></i>`;
+      const color = findTrackColor(track.color);
+      const colorLabel = color ? `Cor: ${color.label} (trocar)` : "Marcar com cor";
       return `
-        <article class="track-card ${isPlaying ? "is-playing" : ""} ${status ? `is-${status.key}` : ""}" data-track-id="${escapeAttr(track.id)}">
+        <article class="track-card ${isPlaying ? "is-playing" : ""} ${status ? `is-${status.key}` : ""} ${color ? "has-color" : ""}" data-track-id="${escapeAttr(track.id)}" ${color ? `style="--mark:${color.hex}"` : ""}>
           <button class="play-button" type="button" data-action="play-track" data-id="${escapeAttr(track.id)}" title="${playLabel}" aria-label="${playLabel} ${escapeAttr(track.title)}">
             ${playIcon}
           </button>
@@ -2817,6 +2920,9 @@
             <div class="track-url">${escapeHtml(track.url)}</div>
           </div>
           <div class="mini-actions">
+            <button class="icon-button color-button" type="button" data-action="color-track" data-id="${escapeAttr(track.id)}" title="${colorLabel}" aria-label="${colorLabel}: ${escapeAttr(track.title)}" aria-haspopup="true">
+              ${color ? `<span class="color-dot" aria-hidden="true"></span>` : `<i data-lucide="palette"></i>`}
+            </button>
             <button class="icon-button" type="button" data-action="reset-time" data-id="${escapeAttr(track.id)}" title="Zerar tempo" aria-label="Zerar tempo de ${escapeAttr(track.title)}">
               <i data-lucide="rotate-ccw"></i>
             </button>
@@ -3667,19 +3773,26 @@
         renderNowPlaying();
         return;
       }
-      const pct = track.duration ? clamp((track.time / track.duration) * 100, 0, 100) : 0;
+      // Não mexe na barra enquanto ela está sendo arrastada.
+      if (seekDragId !== track.id) {
+        renderTrackTime(track, track.time);
+        document.querySelectorAll(`[data-action="seek-track"][data-id="${cssEscape(track.id)}"]`).forEach((node) => {
+          const max = getSliderMax(track);
+          node.max = String(max);
+          node.value = String(Math.min(track.time, max));
+        });
+      }
+      renderNowPlaying();
+    }
+
+    function renderTrackTime(track, seconds) {
+      const pct = track.duration ? clamp((seconds / track.duration) * 100, 0, 100) : 0;
       document.querySelectorAll(`[data-track-time="${cssEscape(track.id)}"]`).forEach((node) => {
-        node.textContent = `${formatTime(track.time)}${track.duration ? ` / ${formatTime(track.duration)}` : ""}`;
+        node.textContent = `${formatTime(seconds)}${track.duration ? ` / ${formatTime(track.duration)}` : ""}`;
       });
       document.querySelectorAll(`[data-track-progress="${cssEscape(track.id)}"]`).forEach((node) => {
         node.style.width = `${pct}%`;
       });
-      document.querySelectorAll(`[data-action="seek-track"][data-id="${cssEscape(track.id)}"]`).forEach((node) => {
-        const max = getSliderMax(track);
-        node.max = String(max);
-        node.value = String(Math.min(track.time, max));
-      });
-      renderNowPlaying();
     }
 
     function syncVolumeViews(track) {
@@ -3689,8 +3802,10 @@
       });
     }
 
+    // Com a duração conhecida a barra vai até o fim da música; sem ela, um teto provisório.
     function getSliderMax(track) {
-      return Math.max(60, Math.ceil(track.duration || track.time || 0), 600);
+      if (track.duration > 0) return Math.max(1, Math.floor(track.duration));
+      return Math.max(600, Math.ceil(track.time || 0) + 60);
     }
 
     function renderNowPlaying() {
@@ -4389,6 +4504,64 @@
     function refreshIcons() {
       if (window.lucide) lucide.createIcons();
     }
+
+    function findTrackColor(id) {
+      return TRACK_COLORS.find((entry) => entry.id === id) || null;
+    }
+
+    let colorMenuTrackId = null;
+
+    function toggleColorMenu(button, track) {
+      const menu = document.querySelector("#color-menu");
+      if (!menu.hidden && colorMenuTrackId === track.id) {
+        closeColorMenu();
+        return;
+      }
+      colorMenuTrackId = track.id;
+      menu.innerHTML = TRACK_COLORS.map((entry) => `
+        <button type="button" class="color-swatch ${track.color === entry.id ? "is-selected" : ""}" role="menuitemradio" aria-checked="${track.color === entry.id}" data-color="${entry.id}" style="--mark:${entry.hex}" title="${entry.label}" aria-label="${entry.label}"></button>
+      `).join("") + `
+        <button type="button" class="color-clear" role="menuitemradio" aria-checked="${!track.color}" data-color="" title="Sem cor">Sem cor</button>
+      `;
+      menu.hidden = false;
+      const rect = button.getBoundingClientRect();
+      const width = menu.offsetWidth;
+      const height = menu.offsetHeight;
+      const left = clamp(rect.right - width, 8, window.innerWidth - width - 8);
+      const below = rect.bottom + 6;
+      const top = below + height > window.innerHeight - 8 ? Math.max(8, rect.top - height - 6) : below;
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
+      menu.querySelector(".is-selected, .color-swatch")?.focus();
+    }
+
+    function closeColorMenu() {
+      const menu = document.querySelector("#color-menu");
+      if (menu.hidden) return;
+      menu.hidden = true;
+      colorMenuTrackId = null;
+    }
+
+    document.querySelector("#color-menu").addEventListener("click", (event) => {
+      const option = event.target.closest("button[data-color]");
+      if (!option) return;
+      const track = findTrack(colorMenuTrackId);
+      closeColorMenu();
+      if (!track) return;
+      track.color = option.dataset.color;
+      saveState();
+      render();
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      if (event.target.closest("#color-menu, [data-action='color-track']")) return;
+      closeColorMenu();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeColorMenu();
+    });
+    window.addEventListener("resize", closeColorMenu);
+    document.addEventListener("scroll", closeColorMenu, true);
 
     function editInline(element, currentValue, maxLength, onSave) {
       if (!element || element.dataset.editing === "1") return;
