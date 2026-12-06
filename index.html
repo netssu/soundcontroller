@@ -18,13 +18,16 @@
       --rail: #202427;
       --rail-soft: #2d3236;
       --rail-ink: #f3f5f2;
+      --rail-muted: #aeb8b1;
       --teal: #237c74;
       --teal-2: #d8efec;
       --red: #8f3546;
       --gold: #bb8732;
       --focus: #4f9d90;
       --shadow: 0 18px 45px rgba(20, 24, 28, 0.12);
+      --shadow-sm: 0 1px 2px rgba(20, 24, 28, 0.06);
       --radius: 8px;
+      --gap: 16px;
     }
 
     * {
@@ -34,15 +37,12 @@
 
     html,
     body {
-      min-height: 100%;
+      height: 100%;
     }
 
     body {
       margin: 0;
-      background:
-        linear-gradient(120deg, rgba(35, 124, 116, 0.08), transparent 30%),
-        linear-gradient(240deg, rgba(143, 53, 70, 0.08), transparent 34%),
-        var(--bg);
+      background: var(--bg);
       color: var(--ink);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 15px;
@@ -70,99 +70,49 @@
     textarea,
     select {
       width: 100%;
+      min-width: 0;
       border: 1px solid var(--line);
       border-radius: var(--radius);
       background: #fff;
       color: var(--ink);
-      min-height: 42px;
-      padding: 10px 12px;
+      min-height: 40px;
+      padding: 8px 12px;
       outline: none;
     }
 
     input:focus,
     textarea:focus,
     select:focus,
-    button:focus-visible {
+    button:focus-visible,
+    a:focus-visible {
       outline: 3px solid rgba(79, 157, 144, 0.35);
       outline-offset: 2px;
     }
 
     textarea {
-      min-height: 168px;
+      min-height: 160px;
       resize: vertical;
       font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
       font-size: 13px;
       line-height: 1.45;
     }
 
-    .app {
-      display: grid;
-      grid-template-columns: 292px minmax(0, 1fr) 360px;
-      min-height: 100vh;
-    }
-
-    .sidebar {
-      background: var(--rail);
-      color: var(--rail-ink);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      min-width: 0;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-height: 44px;
-    }
-
-    .brand-mark {
-      width: 42px;
-      height: 42px;
-      border-radius: var(--radius);
-      background: linear-gradient(145deg, var(--teal), var(--red));
-      display: grid;
-      place-items: center;
+    svg {
+      width: 18px;
+      height: 18px;
+      stroke-width: 2.25;
       flex: 0 0 auto;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 20px;
-      line-height: 1.1;
-      font-weight: 800;
+    .hidden {
+      display: none !important;
     }
 
-    .brand span {
-      display: block;
-      margin-top: 2px;
-      color: #c5ccc7;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .playlist-create {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 44px;
-      gap: 8px;
-    }
-
-    .playlist-create input {
-      border-color: rgba(255, 255, 255, 0.16);
-      background: var(--rail-soft);
-      color: var(--rail-ink);
-    }
-
-    .playlist-create input::placeholder {
-      color: #aeb8b1;
-    }
+    /* ---------- Buttons ---------- */
 
     .icon-button,
     .text-button {
-      min-height: 42px;
+      min-height: 40px;
       border-radius: var(--radius);
       display: inline-flex;
       align-items: center;
@@ -173,10 +123,17 @@
       padding: 0 12px;
       font-weight: 750;
       white-space: nowrap;
+      text-decoration: none;
+      transition: background-color 120ms ease, filter 120ms ease;
+    }
+
+    .icon-button:not(:disabled):hover,
+    .text-button:not(:disabled):hover {
+      filter: brightness(0.95);
     }
 
     .icon-button {
-      width: 42px;
+      width: 40px;
       padding: 0;
       flex: 0 0 auto;
     }
@@ -187,7 +144,7 @@
     }
 
     .danger {
-      background: rgba(143, 53, 70, 0.12);
+      background: rgba(143, 53, 70, 0.1);
       color: var(--red);
     }
 
@@ -204,11 +161,145 @@
       flex-wrap: wrap;
     }
 
-    .playlist-list {
+    .mini-actions {
+      display: flex;
+      gap: 2px;
+      flex: 0 0 auto;
+    }
+
+    .mini-actions .icon-button {
+      width: 32px;
+      min-height: 32px;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .mini-actions .icon-button:hover {
+      background: var(--panel-2);
+      color: var(--ink);
+      filter: none;
+    }
+
+    .mini-actions svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* ---------- App shell ---------- */
+
+    .app {
       display: grid;
-      gap: 8px;
+      grid-template-columns: 250px minmax(0, 1fr) clamp(330px, 27vw, 400px);
+      grid-template-areas: "side main tools";
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    .sidebar {
+      grid-area: side;
+      background: var(--rail);
+      color: var(--rail-ink);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .main {
+      grid-area: main;
+      min-width: 0;
+      min-height: 0;
       overflow: auto;
-      padding-right: 2px;
+      padding: 24px 28px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap);
+    }
+
+    .right-panel {
+      grid-area: tools;
+      min-width: 0;
+      min-height: 0;
+      overflow: auto;
+      border-left: 1px solid var(--line);
+      background: #f9faf8;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ---------- Sidebar ---------- */
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 44px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, var(--teal), var(--red));
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      line-height: 1.1;
+      font-weight: 800;
+    }
+
+    .brand span {
+      display: block;
+      margin-top: 2px;
+      color: var(--rail-muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .sidebar-label {
+      margin: 0;
+      color: var(--rail-muted);
+      font-size: 11px;
+      font-weight: 850;
+      text-transform: uppercase;
+    }
+
+    .playlist-create {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 40px;
+      gap: 8px;
+    }
+
+    .playlist-create input {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: var(--rail-soft);
+      color: var(--rail-ink);
+    }
+
+    .playlist-create input::placeholder {
+      color: var(--rail-muted);
+    }
+
+    .playlist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+      margin: 0 -6px;
+      padding: 0 6px;
     }
 
     .playlist-empty {
@@ -218,29 +309,55 @@
       display: grid;
       place-items: center;
       text-align: center;
-      color: #c5ccc7;
+      color: var(--rail-muted);
       font-weight: 750;
       padding: 12px;
     }
 
     .playlist-item {
-      min-height: 58px;
+      flex: 0 0 auto;
+      min-height: 54px;
       border-radius: var(--radius);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.04);
       color: var(--rail-ink);
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
-      padding: 10px;
+      padding: 8px 6px 8px 12px;
       text-align: left;
+    }
+
+    .playlist-item:hover {
+      background: rgba(255, 255, 255, 0.08);
     }
 
     .playlist-item.is-active {
       background: var(--teal-2);
       color: #183b38;
       border-color: transparent;
+    }
+
+    .playlist-item > .ghost {
+      min-width: 0;
+      width: 100%;
+      color: inherit;
+      background: transparent;
+    }
+
+    .playlist-item .mini-actions .icon-button {
+      color: currentColor;
+      opacity: 0.6;
+    }
+
+    .playlist-item .mini-actions .icon-button:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .playlist-item.is-active .mini-actions .icon-button:hover {
+      background: rgba(24, 59, 56, 0.1);
     }
 
     .playlist-name,
@@ -257,52 +374,54 @@
       cursor: text;
     }
 
-    .playlist-name[data-editing="1"],
-    .track-title[data-editing="1"],
-    .sfx-title[data-editing="1"] {
-      cursor: text;
-    }
-
     .playlist-name {
       font-weight: 800;
+      line-height: 1.25;
     }
 
     .playlist-count {
       color: currentColor;
-      opacity: 0.72;
+      opacity: 0.7;
       font-size: 12px;
-      margin-top: 2px;
     }
 
-    .mini-actions {
-      display: flex;
-      gap: 4px;
+    .sidebar-footer {
+      display: grid;
+      gap: 6px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
     }
 
-    .mini-actions .icon-button {
-      width: 34px;
-      min-height: 34px;
-      background: rgba(255, 255, 255, 0.12);
-      color: currentColor;
+    .sidebar-footer .text-button {
+      justify-content: flex-start;
+      background: transparent;
+      color: var(--rail-ink);
+      font-weight: 700;
+      font-size: 14px;
     }
 
-    .main {
-      min-width: 0;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
+    .sidebar-footer .text-button:not(:disabled):hover {
+      background: rgba(255, 255, 255, 0.08);
+      filter: none;
     }
+
+    .sidebar-footer .text-button.danger {
+      color: #f0a7b4;
+    }
+
+    /* ---------- Main ---------- */
 
     .topbar {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 16px;
-      align-items: end;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      align-items: flex-end;
+      justify-content: space-between;
     }
 
     .page-title {
       min-width: 0;
+      flex: 1 1 320px;
     }
 
     .eyebrow {
@@ -316,66 +435,87 @@
     .page-title h2 {
       margin: 0;
       font-size: 28px;
-      line-height: 1.12;
+      line-height: 1.15;
+      overflow-wrap: anywhere;
     }
 
     .stats {
       display: flex;
-      gap: 8px;
+      gap: 6px 16px;
       flex-wrap: wrap;
-      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    .stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .stat svg {
+      width: 15px;
+      height: 15px;
     }
 
     .top-actions {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
       gap: 8px;
       flex-wrap: wrap;
-    }
-
-    .stat {
-      min-height: 38px;
-      border-radius: var(--radius);
-      border: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.72);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      color: var(--muted);
-      font-weight: 750;
-      white-space: nowrap;
     }
 
     .add-track {
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 14px;
-      display: grid;
-      grid-template-columns: minmax(130px, 1fr) minmax(220px, 1.6fr) minmax(150px, 0.85fr) auto;
-      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
       align-items: center;
+    }
+
+    .add-track #track-url {
+      flex: 3 1 220px;
+    }
+
+    .add-track #track-title {
+      flex: 2 1 150px;
+    }
+
+    .add-track #track-playlist {
+      flex: 1 1 140px;
+    }
+
+    .add-track #track-submit {
+      flex: 0 0 auto;
     }
 
     .track-list {
       display: grid;
       gap: 10px;
       min-width: 0;
+      container-type: inline-size;
+      container-name: tracks;
     }
 
     .track-card {
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
       display: grid;
-      grid-template-columns: 46px minmax(0, 1fr) auto;
-      gap: 12px;
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      column-gap: 12px;
+      row-gap: 10px;
       align-items: center;
-      padding: 12px;
-      min-height: 112px;
+      padding: 12px 12px 14px;
+      min-width: 0;
     }
 
     .track-card.is-playing {
@@ -384,8 +524,8 @@
     }
 
     .play-button {
-      width: 46px;
-      min-height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       background: var(--teal);
       color: #fff;
@@ -399,12 +539,14 @@
     }
 
     .track-title {
-      font-weight: 850;
+      font-weight: 800;
       font-size: 16px;
-      margin: 0 0 4px;
+      line-height: 1.3;
+      margin: 0 0 2px;
     }
 
-    .track-url {
+    .track-url,
+    .sfx-url {
       color: var(--muted);
       font-size: 12px;
       overflow: hidden;
@@ -413,25 +555,30 @@
       max-width: 100%;
     }
 
-    .time-box {
-      display: grid;
-      gap: 7px;
-      min-width: 0;
-    }
-
     .track-controls {
       grid-column: 2 / -1;
       display: grid;
-      grid-template-columns: minmax(190px, 1.35fr) minmax(128px, 0.72fr) auto;
-      gap: 10px;
-      align-items: center;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) auto;
+      gap: 10px 16px;
+      align-items: end;
       min-width: 0;
+    }
+
+    @container tracks (max-width: 560px) {
+      .track-controls {
+        grid-column: 1 / -1;
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+
+      .track-controls > .control-cell:first-child {
+        grid-column: 1 / -1;
+      }
     }
 
     .control-cell {
       min-width: 0;
       display: grid;
-      gap: 4px;
+      gap: 2px;
     }
 
     .control-cell label {
@@ -440,6 +587,8 @@
       font-weight: 850;
       text-transform: uppercase;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .range-row {
@@ -454,30 +603,34 @@
       color: var(--muted);
       font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
       font-size: 12px;
-      min-width: 48px;
+      min-width: 40px;
       text-align: right;
       white-space: nowrap;
     }
 
     .loop-pill {
-      min-height: 36px;
+      min-height: 32px;
       border-radius: var(--radius);
       background: var(--panel-2);
       color: var(--ink);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       padding: 0 10px;
       font-size: 12px;
       font-weight: 850;
       text-transform: uppercase;
       white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
     }
 
     .loop-pill input {
-      width: 16px;
-      min-height: 16px;
+      width: 15px;
+      height: 15px;
+      min-height: 0;
+      margin: 0;
       padding: 0;
       accent-color: var(--teal);
     }
@@ -490,7 +643,7 @@
     }
 
     .progress {
-      height: 8px;
+      height: 6px;
       border-radius: 999px;
       background: #dfe4e1;
       overflow: hidden;
@@ -507,7 +660,7 @@
     .empty-state {
       border: 1px dashed #b8c2bd;
       border-radius: var(--radius);
-      min-height: 172px;
+      min-height: 140px;
       display: grid;
       place-items: center;
       text-align: center;
@@ -517,43 +670,51 @@
       font-weight: 700;
     }
 
-    .right-panel {
-      min-width: 0;
-      border-left: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.55);
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      overflow: auto;
+    input[type="range"] {
+      padding: 0;
+      min-height: 24px;
+      accent-color: var(--teal);
+      border: 0;
+      background: transparent;
     }
+
+    /* ---------- Right panel ---------- */
 
     .tool-panel {
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
       padding: 14px;
       display: grid;
       gap: 12px;
+      min-width: 0;
+      flex: 0 0 auto;
     }
 
-    .tool-panel h3 {
+    .tool-panel h3,
+    .panel-heading {
       margin: 0;
-      font-size: 15px;
+      font-size: 14px;
       line-height: 1.2;
       display: flex;
       align-items: center;
       gap: 8px;
+      font-weight: 800;
+    }
+
+    .tool-panel h3 svg {
+      color: var(--teal);
     }
 
     .current-box {
-      display: grid;
       gap: 10px;
     }
 
     .current-title {
-      font-size: 19px;
-      font-weight: 900;
+      font-size: 18px;
+      font-weight: 850;
+      line-height: 1.25;
       margin: 0;
     }
 
@@ -564,13 +725,23 @@
       overflow-wrap: anywhere;
     }
 
+    .current-transport {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .youtube-status {
       border: 1px solid var(--line);
       border-radius: var(--radius);
       background: #f8faf9;
-      padding: 10px;
-      display: grid;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .youtube-status-main {
@@ -578,11 +749,12 @@
       align-items: flex-start;
       gap: 8px;
       min-width: 0;
+      flex: 1 1 180px;
     }
 
     .status-dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       margin-top: 5px;
       background: var(--muted);
@@ -614,44 +786,24 @@
       display: block;
       color: var(--ink);
       font-size: 12px;
-      font-weight: 750;
+      font-weight: 650;
       overflow-wrap: anywhere;
     }
 
     .youtube-status-actions {
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
+      flex: 0 0 auto;
     }
 
     .youtube-status-actions .text-button,
     .youtube-status-actions .icon-button {
-      min-height: 34px;
+      min-height: 32px;
       font-size: 12px;
     }
 
-    a.text-button {
-      text-decoration: none;
-    }
-
-    .meter {
-      display: grid;
-      gap: 8px;
-    }
-
-    .meter label,
-    .field-label {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    input[type="range"] {
-      padding: 0;
-      min-height: 28px;
-      accent-color: var(--teal);
-      border: 0;
+    .youtube-status-actions .icon-button {
+      width: 32px;
     }
 
     .youtube-shell {
@@ -682,17 +834,15 @@
       background:
         repeating-linear-gradient(90deg, rgba(35, 124, 116, 0.18), rgba(35, 124, 116, 0.18) 4px, transparent 4px, transparent 12px),
         linear-gradient(135deg, #ffffff, #edf4f2);
-      min-height: 86px;
+      min-height: 56px;
       display: grid;
       place-items: center;
       color: var(--teal);
     }
 
-    .audio-shell.is-youtube {
-      background:
-        repeating-linear-gradient(90deg, rgba(187, 135, 50, 0.16), rgba(187, 135, 50, 0.16) 4px, transparent 4px, transparent 12px),
-        linear-gradient(135deg, #ffffff, #f7f1e7);
-      color: var(--gold);
+    .audio-shell.is-youtube,
+    .youtube-shell.is-visible ~ .audio-shell {
+      display: none;
     }
 
     .audio-shell.is-hidden {
@@ -706,8 +856,37 @@
       color: #694916;
       padding: 10px 12px;
       font-size: 13px;
-      font-weight: 750;
+      font-weight: 700;
       overflow-wrap: anywhere;
+    }
+
+    .meter {
+      display: grid;
+      gap: 2px;
+    }
+
+    .meter label,
+    .field-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .meter label span {
+      font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+      color: var(--ink);
+      text-transform: none;
+      font-weight: 700;
+    }
+
+    .mixer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px 16px;
     }
 
     .mini-player-pool {
@@ -721,10 +900,270 @@
       pointer-events: none;
     }
 
+    /* ---------- Sound effects panel ---------- */
+
+    .sfx-dock {
+      flex: 1 0 340px;
+      min-height: 340px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .sfx-dock.is-floating {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 15;
+      width: min(400px, calc(100vw - 36px));
+      max-height: min(78vh, 720px);
+      min-height: 0;
+      border-color: rgba(31, 35, 40, 0.14);
+      background: rgba(255, 255, 255, 0.97);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .sfx-dock.is-dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    .sfx-dock.is-minimized {
+      flex: 0 0 auto;
+      min-height: 0;
+    }
+
+    .sfx-dock.is-minimized .sfx-header {
+      border-bottom: 0;
+    }
+
+    .sfx-dock.is-minimized .sfx-form,
+    .sfx-dock.is-minimized .sfx-list {
+      display: none;
+    }
+
+    .sfx-header {
+      flex: 0 0 auto;
+      min-height: 50px;
+      padding: 8px 8px 8px 14px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      user-select: none;
+    }
+
+    .sfx-dock.is-floating .sfx-header {
+      cursor: grab;
+      touch-action: none;
+      background: #fbfcfb;
+    }
+
+    .sfx-header h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .sfx-header h3 svg {
+      color: var(--gold);
+    }
+
+    .sfx-header #sfx-count {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .sfx-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sfx-header-actions .icon-button {
+      width: 34px;
+      min-height: 34px;
+      cursor: pointer;
+    }
+
+    .sfx-header-actions .icon-button:not(.danger) {
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .sfx-header-actions .icon-button:not(.danger):hover {
+      background: var(--panel-2);
+      color: var(--ink);
+      filter: none;
+    }
+
+    .sfx-form {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 40px;
+      gap: 6px;
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sfx-form input {
+      min-height: 38px;
+      padding: 6px 10px;
+      font-size: 14px;
+    }
+
+    .sfx-form .icon-button {
+      min-height: 38px;
+    }
+
+    .sfx-list {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      overflow: auto;
+      min-height: 0;
+      background: #fafbfa;
+    }
+
+    .sfx-list .empty-state {
+      min-height: 100px;
+    }
+
+    .sfx-card {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) auto;
+      column-gap: 10px;
+      row-gap: 8px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .sfx-card.is-playing {
+      border-color: rgba(187, 135, 50, 0.75);
+      box-shadow: 0 0 0 3px rgba(187, 135, 50, 0.13);
+    }
+
+    .sfx-play {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .sfx-play svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .sfx-title {
+      margin: 0;
+      font-weight: 800;
+      font-size: 14px;
+      line-height: 1.3;
+    }
+
+    .sfx-url {
+      font-size: 11px;
+    }
+
+    .sfx-controls {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) auto;
+      gap: 6px 10px;
+      align-items: end;
+      min-width: 0;
+    }
+
+    .sfx-controls .progress {
+      display: none;
+    }
+
+    .sfx-controls .range-row {
+      gap: 6px;
+    }
+
+    .sfx-controls .range-value {
+      min-width: 0;
+      font-size: 11px;
+    }
+
+    .sfx-card .loop-pill {
+      min-height: 30px;
+      padding: 0 8px;
+      font-size: 11px;
+    }
+
+    /* ---------- Import / export dialog ---------- */
+
+    .data-dialog {
+      width: min(880px, calc(100vw - 32px));
+      max-height: calc(100vh - 32px);
+      max-height: calc(100dvh - 32px);
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    .data-dialog::backdrop {
+      background: rgba(20, 24, 28, 0.45);
+    }
+
+    .data-dialog-head {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    .data-dialog-head h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .data-dialog-body {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      padding: 16px;
+      align-items: start;
+    }
+
     .export-list {
       display: grid;
-      gap: 8px;
-      max-height: 152px;
+      gap: 6px;
+      max-height: 180px;
       overflow: auto;
       padding-right: 2px;
     }
@@ -737,21 +1176,32 @@
       grid-template-columns: 22px minmax(0, 1fr);
       gap: 8px;
       align-items: center;
-      padding: 7px 9px;
+      padding: 6px 10px;
       background: #fff;
       color: var(--ink);
-      font-weight: 750;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .check-row input {
       width: 16px;
-      min-height: 16px;
+      height: 16px;
+      min-height: 0;
+      margin: 0;
       accent-color: var(--teal);
     }
 
     .check-row span {
       overflow-wrap: anywhere;
     }
+
+    .help-text {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* ---------- Toast ---------- */
 
     .toast {
       position: fixed;
@@ -769,7 +1219,7 @@
       pointer-events: none;
       transition: opacity 160ms ease, transform 160ms ease;
       font-weight: 750;
-      z-index: 20;
+      z-index: 30;
     }
 
     .toast.is-visible {
@@ -777,236 +1227,128 @@
       transform: translateX(-50%) translateY(-4px);
     }
 
-    .sfx-dock {
-      position: fixed;
-      right: 18px;
-      bottom: 18px;
-      z-index: 15;
-      width: min(420px, calc(100vw - 36px));
-      max-height: min(78vh, 720px);
-      border: 1px solid rgba(31, 35, 40, 0.14);
-      border-radius: var(--radius);
-      background: rgba(255, 255, 255, 0.96);
-      box-shadow: var(--shadow);
-      display: grid;
-      grid-template-rows: auto auto minmax(0, 1fr);
-      overflow: hidden;
-      backdrop-filter: blur(14px);
-    }
+    /* ---------- Responsive ---------- */
 
-    .sfx-dock.is-dragging {
-      cursor: grabbing;
-      transition: none;
-    }
-
-    .sfx-dock.is-minimized {
-      grid-template-rows: auto;
-      max-height: none;
-    }
-
-    .sfx-dock.is-minimized .sfx-header {
-      border-bottom: 0;
-    }
-
-    .sfx-dock.is-minimized .sfx-form,
-    .sfx-dock.is-minimized .sfx-list {
-      display: none;
-    }
-
-    .sfx-header {
-      min-height: 46px;
-      padding: 10px 12px;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 10px;
-      align-items: center;
-      border-bottom: 1px solid var(--line);
-      background: #fbfcfb;
-      cursor: grab;
-      touch-action: none;
-      user-select: none;
-    }
-
-    .sfx-header h3 {
-      margin: 0;
-      font-size: 15px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .sfx-header .icon-button {
-      cursor: pointer;
-    }
-
-    .sfx-header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .sfx-form {
-      display: grid;
-      grid-template-columns: minmax(84px, 0.9fr) minmax(112px, 1.2fr) 42px;
-      gap: 8px;
-      padding: 10px;
-      border-bottom: 1px solid var(--line);
-      background: #fff;
-    }
-
-    .sfx-form input {
-      min-height: 38px;
-      padding: 8px 10px;
-    }
-
-    .sfx-list {
-      display: grid;
-      gap: 8px;
-      padding: 10px;
-      overflow: auto;
-      min-height: 90px;
-      max-height: 460px;
-    }
-
-    .sfx-card {
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: #fff;
-      padding: 9px;
-      display: grid;
-      grid-template-columns: 38px minmax(0, 1fr) auto;
-      gap: 9px;
-      align-items: center;
-    }
-
-    .sfx-card.is-playing {
-      border-color: rgba(187, 135, 50, 0.75);
-      box-shadow: 0 0 0 3px rgba(187, 135, 50, 0.13);
-    }
-
-    .sfx-play {
-      width: 38px;
-      min-height: 38px;
-      border-radius: 50%;
-      background: var(--gold);
-      color: #fff;
-      display: grid;
-      place-items: center;
-    }
-
-    .sfx-title {
-      margin: 0 0 2px;
-      font-weight: 850;
-      font-size: 14px;
-    }
-
-    .sfx-url {
-      color: var(--muted);
-      font-size: 11px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .sfx-controls {
-      grid-column: 2 / -1;
-      display: grid;
-      grid-template-columns: minmax(140px, 1fr) minmax(90px, 0.7fr) auto;
-      gap: 8px;
-      align-items: center;
-      min-width: 0;
-    }
-
-    .sfx-card .loop-pill {
-      min-height: 32px;
-      padding: 0 8px;
-      font-size: 11px;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    svg {
-      width: 18px;
-      height: 18px;
-      stroke-width: 2.25;
-      flex: 0 0 auto;
-    }
-
-    @media (max-width: 1340px) {
+    /* Médio: playlists à esquerda, faixas no centro, ferramentas embaixo das faixas */
+    @media (max-width: 1180px) {
       .app {
-        grid-template-columns: 256px minmax(0, 1fr);
+        grid-template-columns: 240px minmax(0, 1fr);
+        grid-template-areas:
+          "side main"
+          "side tools";
+        grid-template-rows: auto 1fr;
+        height: auto;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        height: 100dvh;
+        align-self: start;
+        grid-row: 1 / span 2;
+      }
+
+      .main {
+        overflow: visible;
+        padding-bottom: 8px;
       }
 
       .right-panel {
-        grid-column: 1 / -1;
+        overflow: visible;
         border-left: 0;
-        border-top: 1px solid var(--line);
+        background: transparent;
+        padding: 8px 28px 40px;
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         align-items: start;
       }
+
+      .sfx-dock:not(.is-floating) {
+        max-height: 620px;
+        min-height: 0;
+        align-self: start;
+      }
     }
 
-    @media (max-width: 820px) {
-      .app {
-        display: block;
+    @media (max-width: 1180px) and (min-width: 761px) {
+      .right-panel:has(> .sfx-dock.is-floating) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Pequeno: tudo empilhado, playlists viram uma faixa horizontal */
+    @media (max-width: 760px) {
+      body {
+        font-size: 14px;
       }
 
-      .sidebar,
-      .main,
-      .right-panel {
-        padding: 16px;
+      .app {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+      }
+
+      .sidebar {
+        position: static;
+        align-self: stretch;
+        height: auto;
+        padding: 14px;
+        gap: 12px;
+        overflow: visible;
       }
 
       .playlist-list {
-        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-        max-height: none;
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 4px;
+        scroll-snap-type: x proximity;
       }
 
-      .topbar,
-      .add-track,
-      .track-card,
-      .track-controls,
-      .sfx-form,
-      .sfx-card,
-      .sfx-controls,
+      .playlist-item {
+        flex: 0 0 min(230px, 75vw);
+        scroll-snap-align: start;
+      }
+
+      .sidebar-footer {
+        grid-template-columns: 1fr 1fr;
+        padding-top: 10px;
+      }
+
+      .sidebar-footer .text-button {
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      .main {
+        padding: 16px 14px 8px;
+      }
+
+      .page-title h2 {
+        font-size: 23px;
+      }
+
       .right-panel {
-        grid-template-columns: 1fr;
+        display: flex;
+        padding: 8px 14px 32px;
       }
 
-      .stats {
-        justify-content: flex-start;
-      }
-
-      .top-actions {
-        justify-content: flex-start;
-      }
-
-      .track-card {
-        gap: 10px;
-      }
-
-      .track-card .mini-actions {
-        justify-content: flex-start;
-      }
-
-      .time-box {
-        max-width: 260px;
-      }
-
-      .track-controls,
-      .sfx-controls {
-        grid-column: 1 / -1;
-      }
-
-      .sfx-dock {
+      .sfx-dock.is-floating {
         right: 10px;
         bottom: 10px;
         width: calc(100vw - 20px);
         max-height: 64vh;
+      }
+
+      .add-track #track-submit {
+        flex: 1 1 100%;
+      }
+
+      .data-dialog-body {
+        grid-template-columns: 1fr;
+        padding: 12px;
       }
     }
   </style>
@@ -1029,7 +1371,19 @@
         </button>
       </form>
 
+      <p class="sidebar-label">Playlists</p>
       <nav class="playlist-list" id="playlist-list" aria-label="Playlists"></nav>
+
+      <div class="sidebar-footer">
+        <button class="text-button" id="data-open-button" type="button" aria-haspopup="dialog">
+          <i data-lucide="arrow-down-up"></i>
+          Importar / exportar
+        </button>
+        <button class="text-button danger" id="reset-site-button" type="button">
+          <i data-lucide="eraser"></i>
+          Limpar tudo
+        </button>
+      </div>
     </aside>
 
     <main class="main">
@@ -1037,26 +1391,22 @@
         <div class="page-title">
           <p class="eyebrow">Playlist ativa</p>
           <h2 id="active-playlist-title">Mesa</h2>
+          <div class="stats">
+            <span class="stat"><i data-lucide="list-music"></i><span id="stat-playlists">0 playlists</span></span>
+            <span class="stat"><i data-lucide="audio-lines"></i><span id="stat-tracks">0 músicas</span></span>
+          </div>
         </div>
         <div class="top-actions">
-          <div class="stats">
-            <div class="stat"><i data-lucide="list-music"></i><span id="stat-playlists">0 playlists</span></div>
-            <div class="stat"><i data-lucide="audio-lines"></i><span id="stat-tracks">0 músicas</span></div>
-          </div>
           <button class="text-button danger" id="clear-tracks-button" type="button">
             <i data-lucide="trash-2"></i>
             Limpar faixas
-          </button>
-          <button class="text-button danger" id="reset-site-button" type="button">
-            <i data-lucide="eraser"></i>
-            Limpar tudo
           </button>
         </div>
       </header>
 
       <form class="add-track" id="track-form">
-        <input id="track-title" type="text" maxlength="96" placeholder="Título customizado" aria-label="Título customizado">
-        <input id="track-url" type="url" placeholder="YouTube ou link .mp3" aria-label="Link do YouTube ou MP3" required>
+        <input id="track-url" type="url" placeholder="Link do YouTube ou .mp3" aria-label="Link do YouTube ou MP3" required>
+        <input id="track-title" type="text" maxlength="96" placeholder="Título (opcional)" aria-label="Título customizado">
         <select id="track-playlist" aria-label="Playlist da música"></select>
         <button class="text-button primary" id="track-submit" type="submit">
           <i data-lucide="plus"></i>
@@ -1070,6 +1420,41 @@
     <aside class="right-panel">
       <section class="tool-panel current-box">
         <h3><i data-lucide="radio"></i> Tocando agora</h3>
+        <div class="youtube-shell" id="youtube-shell">
+          <div id="youtube-player"></div>
+        </div>
+        <div class="audio-shell" id="audio-shell" aria-hidden="true">
+          <i data-lucide="audio-waveform"></i>
+        </div>
+        <div class="player-alert hidden" id="youtube-notice"></div>
+        <div>
+          <p class="current-title" id="current-title">Nada tocando</p>
+          <p class="current-subtitle" id="current-subtitle">Selecione uma música.</p>
+        </div>
+        <div class="progress" aria-hidden="true"><span id="current-progress"></span></div>
+        <div class="current-transport">
+          <div class="time-text" id="current-time">00:00</div>
+          <div class="button-row">
+            <button class="text-button" id="pause-button" type="button">
+              <i data-lucide="pause" id="pause-button-icon"></i>
+              <span id="pause-button-label">Pausar</span>
+            </button>
+            <button class="text-button danger" id="stop-button" type="button">
+              <i data-lucide="square"></i>
+              Parar
+            </button>
+          </div>
+        </div>
+        <div class="mixer-grid" aria-label="Mixer">
+          <div class="meter">
+            <label for="master-volume">Volume geral <span id="volume-value">82%</span></label>
+            <input id="master-volume" type="range" min="0" max="100" step="1">
+          </div>
+          <div class="meter">
+            <label for="fade-duration">Fade <span id="fade-value">1.8s</span></label>
+            <input id="fade-duration" type="range" min="0" max="6000" step="100">
+          </div>
+        </div>
         <div class="youtube-status" id="youtube-status" data-state="idle">
           <div class="youtube-status-main">
             <span class="status-dot" aria-hidden="true"></span>
@@ -1088,43 +1473,46 @@
             </button>
           </div>
         </div>
-        <div class="youtube-shell" id="youtube-shell">
-          <div id="youtube-player"></div>
-        </div>
-        <div class="audio-shell" id="audio-shell" aria-hidden="true">
-          <i data-lucide="audio-waveform"></i>
-        </div>
-        <div class="player-alert hidden" id="youtube-notice"></div>
-        <p class="current-title" id="current-title">Nada tocando</p>
-        <p class="current-subtitle" id="current-subtitle">Selecione uma música.</p>
-        <div class="progress" aria-hidden="true"><span id="current-progress"></span></div>
-        <div class="time-text" id="current-time">00:00</div>
-        <div class="button-row">
-          <button class="text-button" id="pause-button" type="button">
-            <i data-lucide="pause" id="pause-button-icon"></i>
-            <span id="pause-button-label">Pausar</span>
-          </button>
-          <button class="text-button danger" id="stop-button" type="button">
-            <i data-lucide="square"></i>
-            Parar
-          </button>
-        </div>
       </section>
 
-      <section class="tool-panel">
-        <h3><i data-lucide="sliders-horizontal"></i> Mixer</h3>
-        <div class="meter">
-          <label for="master-volume">Volume <span id="volume-value">82%</span></label>
-          <input id="master-volume" type="range" min="0" max="100" step="1">
+      <section class="sfx-dock" id="sfx-dock" aria-label="Efeitos sonoros">
+        <div class="sfx-header" id="sfx-drag-handle">
+          <h3><i data-lucide="sparkles"></i> Efeitos sonoros <span id="sfx-count">0</span></h3>
+          <div class="sfx-header-actions">
+            <button class="icon-button" id="sfx-float" type="button" title="Destacar painel (janela flutuante)" aria-label="Destacar painel de efeitos sonoros" aria-pressed="false">
+              <i data-lucide="picture-in-picture-2"></i>
+            </button>
+            <button class="icon-button" id="sfx-minimize" type="button" title="Minimizar efeitos sonoros" aria-label="Minimizar efeitos sonoros" aria-controls="sfx-form sfx-list" aria-expanded="true">
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <button class="icon-button danger" id="sfx-stop-all" type="button" title="Parar efeitos" aria-label="Parar todos os efeitos sonoros">
+              <i data-lucide="square"></i>
+            </button>
+          </div>
         </div>
-        <div class="meter">
-          <label for="fade-duration">Fade <span id="fade-value">1.8s</span></label>
-          <input id="fade-duration" type="range" min="0" max="6000" step="100">
-        </div>
+        <form class="sfx-form" id="sfx-form">
+          <input id="sfx-title" type="text" maxlength="72" placeholder="Título" aria-label="Título do efeito">
+          <input id="sfx-url" type="url" placeholder="YouTube ou .mp3" aria-label="Link do efeito sonoro" required>
+          <button class="icon-button primary" type="submit" title="Adicionar efeito" aria-label="Adicionar efeito sonoro">
+            <i data-lucide="plus"></i>
+          </button>
+        </form>
+        <div class="sfx-list" id="sfx-list"></div>
       </section>
+    </aside>
+  </div>
 
+  <dialog class="data-dialog" id="data-dialog" aria-labelledby="data-dialog-title">
+    <div class="data-dialog-head">
+      <h2 id="data-dialog-title">Importar / exportar</h2>
+      <button class="icon-button" id="data-close-button" type="button" title="Fechar" aria-label="Fechar">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <div class="data-dialog-body">
       <section class="tool-panel">
         <h3><i data-lucide="file-down"></i> Exportar</h3>
+        <p class="help-text">Escolha o que entra no texto.</p>
         <div class="export-list" id="export-list"></div>
         <div class="button-row">
           <button class="text-button primary" id="export-button" type="button">
@@ -1143,36 +1531,17 @@
 
       <section class="tool-panel">
         <h3><i data-lucide="file-up"></i> Importar</h3>
+        <p class="help-text">Cole um texto exportado antes.</p>
         <textarea id="import-input" spellcheck="false" aria-label="Texto para importar" placeholder='{titulo="Chuva na estrada", link="https://youtube.com/watch?v=...", playlist="Viagem"}'></textarea>
-        <button class="text-button primary" id="import-button" type="button">
-          <i data-lucide="upload"></i>
-          Importar texto
-        </button>
+        <div class="button-row">
+          <button class="text-button primary" id="import-button" type="button">
+            <i data-lucide="upload"></i>
+            Importar texto
+          </button>
+        </div>
       </section>
-    </aside>
-  </div>
-
-  <section class="sfx-dock" id="sfx-dock" aria-label="Efeitos sonoros">
-    <div class="sfx-header" id="sfx-drag-handle" title="Segure e arraste para mover">
-      <h3><i data-lucide="sparkles"></i> Efeitos sonoros <span id="sfx-count">0</span></h3>
-      <div class="sfx-header-actions">
-        <button class="icon-button" id="sfx-minimize" type="button" title="Minimizar efeitos sonoros" aria-label="Minimizar efeitos sonoros" aria-controls="sfx-form sfx-list" aria-expanded="true">
-          <i data-lucide="chevron-down"></i>
-        </button>
-        <button class="icon-button danger" id="sfx-stop-all" type="button" title="Parar efeitos" aria-label="Parar todos os efeitos sonoros">
-          <i data-lucide="square"></i>
-        </button>
-      </div>
     </div>
-    <form class="sfx-form" id="sfx-form">
-      <input id="sfx-title" type="text" maxlength="72" placeholder="Título" aria-label="Título do efeito">
-      <input id="sfx-url" type="url" placeholder="YouTube ou .mp3" aria-label="Link do efeito sonoro" required>
-      <button class="icon-button primary" type="submit" title="Adicionar efeito" aria-label="Adicionar efeito sonoro">
-        <i data-lucide="plus"></i>
-      </button>
-    </form>
-    <div class="sfx-list" id="sfx-list"></div>
-  </section>
+  </dialog>
 
   <div class="mini-player-pool" id="sfx-youtube-pool" aria-hidden="true"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1231,6 +1600,10 @@
       sfxList: document.querySelector("#sfx-list"),
       sfxCount: document.querySelector("#sfx-count"),
       sfxMinimize: document.querySelector("#sfx-minimize"),
+      sfxFloat: document.querySelector("#sfx-float"),
+      dataOpenButton: document.querySelector("#data-open-button"),
+      dataCloseButton: document.querySelector("#data-close-button"),
+      dataDialog: document.querySelector("#data-dialog"),
       sfxStopAll: document.querySelector("#sfx-stop-all"),
       sfxYoutubePool: document.querySelector("#sfx-youtube-pool"),
       toast: document.querySelector("#toast")
@@ -1598,6 +1971,35 @@
       refreshIcons();
     });
 
+    dom.sfxFloat.addEventListener("click", () => {
+      state.sfxFloating = !state.sfxFloating;
+      if (!state.sfxFloating) state.sfxDock = null;
+      renderSfxDockState();
+      applySfxDockPosition(true);
+      saveState();
+      refreshIcons();
+    });
+
+    dom.dataOpenButton.addEventListener("click", () => {
+      if (typeof dom.dataDialog.showModal === "function") {
+        dom.dataDialog.showModal();
+      } else {
+        dom.dataDialog.setAttribute("open", "");
+      }
+    });
+
+    dom.dataCloseButton.addEventListener("click", () => {
+      if (typeof dom.dataDialog.close === "function") {
+        dom.dataDialog.close();
+      } else {
+        dom.dataDialog.removeAttribute("open");
+      }
+    });
+
+    dom.dataDialog.addEventListener("click", (event) => {
+      if (event.target === dom.dataDialog) dom.dataDialog.close();
+    });
+
     dom.sfxDragHandle.addEventListener("pointerdown", startSfxDockDrag);
     window.addEventListener("pointermove", moveSfxDock);
     window.addEventListener("pointerup", endSfxDockDrag);
@@ -1658,6 +2060,7 @@
       dom.importInput.value = "";
       saveState();
       render();
+      if (dom.dataDialog.open) dom.dataDialog.close();
       toast(`${result.count} música${result.count === 1 ? "" : "s"} importada${result.count === 1 ? "" : "s"}.`);
     });
 
@@ -1779,6 +2182,7 @@
         sfx: [],
         sfxDock: null,
         sfxMinimized: false,
+        sfxFloating: false,
         selectedPlaylistId: null,
         masterVolume: DEFAULT_MASTER_VOLUME,
         fadeMs: DEFAULT_FADE_MS
@@ -1814,6 +2218,7 @@
         sfx: normalizeTracks(next.sfx || [], 72),
         sfxDock: normalizeDockPosition(next.sfxDock),
         sfxMinimized: Boolean(next.sfxMinimized),
+        sfxFloating: Boolean(next.sfxFloating),
         selectedPlaylistId: playlists.some((playlist) => playlist.id === next.selectedPlaylistId)
           ? next.selectedPlaylistId
           : (playlists[0]?.id || null),
@@ -1988,6 +2393,7 @@
         || state.sfx.length > 0
         || Boolean(state.sfxDock)
         || state.sfxMinimized
+        || state.sfxFloating
         || state.masterVolume !== DEFAULT_MASTER_VOLUME
         || state.fadeMs !== DEFAULT_FADE_MS
         || Boolean(current.trackId)
@@ -2676,6 +3082,15 @@
       dom.sfxMinimize.setAttribute("aria-label", label);
       dom.sfxMinimize.setAttribute("aria-expanded", String(!minimized));
       dom.sfxMinimize.innerHTML = `<i data-lucide="${minimized ? "chevron-up" : "chevron-down"}"></i>`;
+
+      const floating = Boolean(state.sfxFloating);
+      const floatLabel = floating ? "Fixar painel na coluna" : "Destacar painel (janela flutuante)";
+      dom.sfxDock.classList.toggle("is-floating", floating);
+      dom.sfxFloat.title = floatLabel;
+      dom.sfxFloat.setAttribute("aria-label", floatLabel);
+      dom.sfxFloat.setAttribute("aria-pressed", String(floating));
+      dom.sfxFloat.innerHTML = `<i data-lucide="${floating ? "panel-right" : "picture-in-picture-2"}"></i>`;
+      dom.sfxDragHandle.title = floating ? "Segure e arraste para mover" : "";
     }
 
     function sfxTemplate(effect) {
@@ -2728,6 +3143,7 @@
     }
 
     function startSfxDockDrag(event) {
+      if (!state.sfxFloating) return;
       if (event.button !== undefined && event.button !== 0) return;
       if (event.target.closest("button, input, textarea, select, a")) return;
       const rect = dom.sfxDock.getBoundingClientRect();
@@ -2767,6 +3183,10 @@
     }
 
     function applySfxDockPosition(shouldClamp) {
+      if (!state.sfxFloating) {
+        clearSfxDockPosition();
+        return;
+      }
       if (!state.sfxDock) return;
       const rect = dom.sfxDock.getBoundingClientRect();
       const position = shouldClamp
@@ -3176,6 +3596,9 @@
     }
 
     function toast(message) {
+      // Inside an open modal dialog the toast must live in the dialog, or the backdrop hides it.
+      const host = dom.dataDialog?.open ? dom.dataDialog : document.body;
+      if (dom.toast.parentElement !== host) host.appendChild(dom.toast);
       dom.toast.textContent = message;
       dom.toast.classList.add("is-visible");
       clearTimeout(toastTimer);
