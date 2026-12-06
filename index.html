@@ -1167,8 +1167,41 @@
     }
 
     .sfx-dock.is-minimized .sfx-form,
+    .sfx-dock.is-minimized .sfx-master,
     .sfx-dock.is-minimized .sfx-list {
       display: none;
+    }
+
+    .sfx-master {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfb;
+    }
+
+    .sfx-master label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 850;
+      color: var(--muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .sfx-master label svg {
+      width: 15px;
+      height: 15px;
+      color: var(--gold);
+    }
+
+    .sfx-master input[type="range"] {
+      accent-color: var(--gold);
     }
 
     .sfx-header {
@@ -1418,6 +1451,12 @@
       overflow-wrap: anywhere;
     }
 
+    .import-replace:has(input:checked) {
+      border-color: rgba(143, 53, 70, 0.5);
+      background: #fbf1f3;
+      color: var(--red);
+    }
+
     .help-text {
       margin: 0;
       color: var(--muted);
@@ -1556,6 +1595,10 @@
       .right-panel {
         display: flex;
         padding: 8px 14px 32px;
+      }
+
+      .sfx-dock:not(.is-floating) {
+        align-self: stretch;
       }
 
       .sfx-dock.is-floating {
@@ -1726,10 +1769,15 @@
             <button class="icon-button" id="sfx-minimize" type="button" title="Minimizar efeitos sonoros" aria-label="Minimizar efeitos sonoros" aria-controls="sfx-form sfx-list" aria-expanded="true">
               <i data-lucide="chevron-down"></i>
             </button>
-            <button class="icon-button danger" id="sfx-stop-all" type="button" title="Parar efeitos" aria-label="Parar todos os efeitos sonoros">
-              <i data-lucide="square"></i>
+            <button class="icon-button danger" id="sfx-stop-all" type="button" title="Silenciar todos os efeitos" aria-label="Parar todos os efeitos sonoros">
+              <i data-lucide="volume-x"></i>
             </button>
           </div>
+        </div>
+        <div class="sfx-master" id="sfx-master">
+          <label for="sfx-master-volume"><i data-lucide="volume-2"></i> Volume dos efeitos</label>
+          <input id="sfx-master-volume" type="range" min="0" max="100" step="1" value="100">
+          <span class="range-value" id="sfx-master-value">100%</span>
         </div>
         <form class="sfx-form" id="sfx-form">
           <input id="sfx-title" type="text" maxlength="72" placeholder="Título" aria-label="Título do efeito">
@@ -1774,6 +1822,10 @@
         <h3><i data-lucide="file-up"></i> Importar</h3>
         <p class="help-text">Cole um texto exportado antes.</p>
         <textarea id="import-input" spellcheck="false" aria-label="Texto para importar" placeholder='{titulo="Chuva na estrada", link="https://youtube.com/watch?v=...", playlist="Viagem"}'></textarea>
+        <label class="check-row import-replace">
+          <input type="checkbox" id="import-replace">
+          <span>Apagar todas as playlists e efeitos atuais antes de importar</span>
+        </label>
         <div class="button-row">
           <button class="text-button primary" id="import-button" type="button">
             <i data-lucide="upload"></i>
@@ -1843,6 +1895,7 @@
       exportOutput: document.querySelector("#export-output"),
       importInput: document.querySelector("#import-input"),
       importButton: document.querySelector("#import-button"),
+      importReplace: document.querySelector("#import-replace"),
       sfxForm: document.querySelector("#sfx-form"),
       sfxDock: document.querySelector("#sfx-dock"),
       sfxDragHandle: document.querySelector("#sfx-drag-handle"),
@@ -1856,6 +1909,8 @@
       dataCloseButton: document.querySelector("#data-close-button"),
       dataDialog: document.querySelector("#data-dialog"),
       sfxStopAll: document.querySelector("#sfx-stop-all"),
+      sfxMasterVolume: document.querySelector("#sfx-master-volume"),
+      sfxMasterValue: document.querySelector("#sfx-master-value"),
       sfxYoutubePool: document.querySelector("#sfx-youtube-pool"),
       toast: document.querySelector("#toast")
     };
@@ -1931,14 +1986,7 @@
       }
       if (data !== YT.PlayerState.ENDED) return;
       if (player !== ytPlayer || current.type !== "youtube") return;
-      const track = findTrack(current.trackId);
-      if (track?.loop) {
-        track.time = 0;
-        player.seekTo(0, true);
-        player.playVideo();
-      } else {
-        handleTrackEnded();
-      }
+      handleTrackEnded();
     }
 
     function handleYoutubePlayerError(player, code) {
@@ -2142,9 +2190,7 @@
       const track = findTrack(input.dataset.id);
       if (!track) return;
       track.loop = input.checked;
-      if (current.trackId === track.id && current.type === "audio") {
-        audio.loop = track.loop;
-      }
+      if (current.trackId === track.id) syncAudioLoop();
       queueSave();
     });
 
@@ -2248,6 +2294,13 @@
       queueSave();
     });
 
+    dom.sfxMasterVolume.addEventListener("input", () => {
+      state.sfxVolume = Number(dom.sfxMasterVolume.value);
+      dom.sfxMasterValue.textContent = `${state.sfxVolume}%`;
+      for (const effectId of sfxPlayers.keys()) setSfxVolume(effectId);
+      queueSave();
+    });
+
     dom.sfxStopAll.addEventListener("click", () => {
       stopAllSfx(false);
       toast("Efeitos parados.");
@@ -2345,16 +2398,26 @@
     });
 
     dom.importButton.addEventListener("click", () => {
-      const result = importText(dom.importInput.value);
-      if (!result.count) {
+      const text = dom.importInput.value;
+      // Confere antes de apagar qualquer coisa: só limpa se o texto tiver algo válido.
+      if (!countImportable(text)) {
         toast("Nenhuma música encontrada no texto.");
         return;
       }
+      const replace = dom.importReplace.checked;
+      if (replace) {
+        const ok = confirm("Apagar todas as playlists, músicas e efeitos sonoros atuais e ficar só com o que for importado?");
+        if (!ok) return;
+        clearLibraryForImport();
+      }
+      const result = importText(text);
       dom.importInput.value = "";
+      dom.importReplace.checked = false;
       saveState();
       render();
       if (dom.dataDialog.open) dom.dataDialog.close();
-      toast(`${result.count} música${result.count === 1 ? "" : "s"} importada${result.count === 1 ? "" : "s"}.`);
+      const label = `${result.count} ite${result.count === 1 ? "m importado" : "ns importados"}`;
+      toast(replace ? `Tudo substituído: ${label}.` : `${label}.`);
     });
 
     const backgroundTicker = createBackgroundTicker(SAVE_INTERVAL_MS, () => {
@@ -2477,6 +2540,7 @@
         sfxDock: null,
         sfxMinimized: false,
         sfxFloating: false,
+        sfxVolume: 100,
         selectedPlaylistId: null,
         masterVolume: DEFAULT_MASTER_VOLUME,
         fadeMs: DEFAULT_FADE_MS
@@ -2513,6 +2577,7 @@
         sfxDock: normalizeDockPosition(next.sfxDock),
         sfxMinimized: Boolean(next.sfxMinimized),
         sfxFloating: Boolean(next.sfxFloating),
+        sfxVolume: clamp(Number(next.sfxVolume ?? 100), 0, 100),
         selectedPlaylistId: playlists.some((playlist) => playlist.id === next.selectedPlaylistId)
           ? next.selectedPlaylistId
           : (playlists[0]?.id || null),
@@ -2687,6 +2752,7 @@
         || Boolean(state.sfxDock)
         || state.sfxMinimized
         || state.sfxFloating
+        || state.sfxVolume !== 100
         || state.masterVolume !== DEFAULT_MASTER_VOLUME
         || state.fadeMs !== DEFAULT_FADE_MS
         || Boolean(current.trackId)
@@ -2877,7 +2943,7 @@
       node.src = track.url;
       try { node.currentTime = Math.max(0, Number(track.time || 0)); } catch {}
       node.volume = 0;
-      node.loop = Boolean(track.loop);
+      node.loop = Boolean(track.loop) && !queue;
       const engine = { type: "audio", node, trackId: track.id };
       try {
         await withTimeout(node.play(), LOAD_TIMEOUT_MS, `"${track.title}" demorou demais para carregar.`);
@@ -3159,7 +3225,8 @@
 
     function handleTrackEnded() {
       const track = findTrack(current.trackId);
-      if (track?.loop) {
+      // Na fila (em ordem/aleatório) o loop da faixa é ignorado: a fila segue para a próxima.
+      if (track?.loop && !queue) {
         track.time = 0;
         seekEngine(0);
         if (current.type === "youtube" && ytPlayer && ytReady) ytPlayer.playVideo();
@@ -3183,6 +3250,7 @@
       const ids = playlist.tracks.map((track) => track.id);
       const order = mode === "shuffle" ? shuffleIds(ids) : ids;
       queue = { playlistId: playlist.id, mode, order, currentId: null, advancingFrom: null, failures: 0 };
+      syncAudioLoop();
       const firstId = order[0];
       if (firstId === current.trackId) {
         queue.currentId = firstId;
@@ -3196,6 +3264,7 @@
 
     function endQueue() {
       queue = null;
+      syncAudioLoop();
       render();
       toast("Fila encerrada. A música atual continua.");
     }
@@ -3271,7 +3340,7 @@
       if (!queue || pending || !current.playing || !current.trackId) return;
       if (queue.advancingFrom === current.trackId) return;
       const track = findTrack(current.trackId);
-      if (!track || track.loop) return;
+      if (!track) return;
       const duration = getActiveDuration();
       const time = getActiveTime();
       if (!duration || duration < 8) return;
@@ -3280,6 +3349,13 @@
         queue.advancingFrom = current.trackId;
         advanceQueue({ fromEnd: true });
       }
+    }
+
+    // MP3 em loop nativo nunca dispara "ended"; na fila o loop fica desligado para ela avançar.
+    function syncAudioLoop() {
+      if (current.type !== "audio") return;
+      const track = findTrack(current.trackId);
+      audio.loop = Boolean(track?.loop) && !queue;
     }
 
     function shuffleIds(ids, avoidFirst) {
@@ -3730,6 +3806,8 @@
 
     function renderSfx() {
       renderSfxDockState();
+      dom.sfxMasterVolume.value = String(state.sfxVolume ?? 100);
+      dom.sfxMasterValue.textContent = `${state.sfxVolume ?? 100}%`;
       dom.sfxCount.textContent = `(${state.sfx.length})`;
       if (!state.sfx.length) {
         dom.sfxList.innerHTML = `<div class="empty-state">Sem efeitos ainda.</div>`;
@@ -3902,11 +3980,11 @@
           : ensureSfxAudioEngine(effect);
         if (engine.type === "audio") {
           engine.audio.loop = Boolean(effect.loop);
-          engine.audio.volume = effect.volume / 100;
+          engine.audio.volume = getSfxOutputVolume(effect) / 100;
           engine.audio.currentTime = Math.max(0, Number(effect.time || 0));
           await engine.audio.play();
         } else {
-          engine.player.setVolume(effect.volume);
+          engine.player.setVolume(getSfxOutputVolume(effect));
           engine.player.loadVideoById({ videoId: effect.videoId, startSeconds: Math.max(0, Number(effect.time || 0)) });
           engine.player.playVideo();
         }
@@ -4039,8 +4117,13 @@
       const effect = findSfx(effectId);
       const engine = sfxPlayers.get(effectId);
       if (!effect || !engine) return;
-      if (engine.audio) engine.audio.volume = effect.volume / 100;
-      if (engine.player) engine.player.setVolume(effect.volume);
+      if (engine.audio) engine.audio.volume = getSfxOutputVolume(effect) / 100;
+      if (engine.player) engine.player.setVolume(getSfxOutputVolume(effect));
+    }
+
+    // Volume final do efeito (0–100) = volume do efeito × volume geral dos efeitos.
+    function getSfxOutputVolume(effect) {
+      return Math.round(clamp((effect.volume ?? 100) * ((state.sfxVolume ?? 100) / 100), 0, 100));
     }
 
     function saveSfxTimes(force) {
@@ -4148,6 +4231,34 @@
         count += 1;
       }
       return { count };
+    }
+
+    function countImportable(text) {
+      return text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).filter((line) => {
+        const record = parseRecord(line);
+        const url = record.link || record.url || "";
+        if (!url) return false;
+        const media = getMediaInfo(url);
+        return !(media.type === "youtube" && !media.videoId);
+      }).length;
+    }
+
+    // Para tudo que está tocando e esvazia playlists e efeitos (mantém volume e posição do painel).
+    function clearLibraryForImport() {
+      cancelPending();
+      stopFadingEngines();
+      queue = null;
+      ++switchToken;
+      pauseEngine();
+      stopYoutube();
+      audio.pause();
+      audio.removeAttribute("src");
+      stopAllSfx(true);
+      dom.sfxYoutubePool.innerHTML = "";
+      current = { trackId: null, type: null, playing: false };
+      state.playlists = [];
+      state.sfx = [];
+      state.selectedPlaylistId = null;
     }
 
     function parseRecord(line) {
