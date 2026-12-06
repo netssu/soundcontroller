@@ -900,6 +900,227 @@
       pointer-events: none;
     }
 
+    /* ---------- Fila e transição ---------- */
+
+    .play-mode.is-active {
+      box-shadow: inset 0 0 0 2px rgba(35, 124, 116, 0.55);
+    }
+
+    .play-mode:not(.primary).is-active {
+      background: var(--teal-2);
+      color: #183b38;
+    }
+
+    .youtube-shell {
+      position: relative;
+    }
+
+    .youtube-shell > div,
+    .youtube-shell > iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .youtube-shell[data-front="0"] > :nth-child(1),
+    .youtube-shell[data-front="1"] > :nth-child(2) {
+      z-index: 2;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2.5px solid currentColor;
+      border-right-color: transparent;
+      display: inline-block;
+      flex: 0 0 auto;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .track-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 850;
+      text-transform: uppercase;
+      background: var(--teal-2);
+      color: #183b38;
+    }
+
+    .status-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    .track-status[data-status="loading"] {
+      background: #fff1d6;
+      color: #7a5414;
+    }
+
+    .track-status[data-status="fading-out"] {
+      background: #f1e3e6;
+      color: var(--red);
+    }
+
+    .track-status[data-status="paused"] {
+      background: var(--panel-2);
+      color: var(--muted);
+    }
+
+    .track-card.is-loading {
+      border-color: rgba(187, 135, 50, 0.7);
+      box-shadow: 0 0 0 3px rgba(187, 135, 50, 0.14);
+    }
+
+    .track-card.is-loading .play-button {
+      background: var(--gold);
+    }
+
+    .track-card.is-fading-out {
+      opacity: 0.7;
+      border-style: dashed;
+    }
+
+    .transition-box {
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: grid;
+      gap: 6px;
+      background: #fff7e8;
+      border: 1px solid rgba(187, 135, 50, 0.45);
+      color: #694916;
+    }
+
+    .transition-box[data-mode="crossfade"] {
+      background: #eef7f5;
+      border-color: rgba(35, 124, 116, 0.4);
+      color: #183b38;
+    }
+
+    .transition-box[data-mode="crossfade"] .spinner {
+      display: none;
+    }
+
+    .transition-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 850;
+      text-transform: uppercase;
+    }
+
+    .transition-head .spinner {
+      width: 14px;
+      height: 14px;
+      border-width: 2px;
+    }
+
+    .transition-detail {
+      font-size: 13px;
+      font-weight: 750;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .transition-bar {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .transition-bar > span {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-radius: inherit;
+    }
+
+    .transition-box[data-mode="loading"] .transition-bar > span {
+      width: 35%;
+      background: var(--gold);
+      animation: indeterminate 1.1s ease-in-out infinite;
+    }
+
+    .transition-box[data-mode="crossfade"] .transition-bar > span {
+      left: 0;
+      width: 100%;
+      background: linear-gradient(90deg, var(--red), var(--teal));
+      transform-origin: left;
+      animation-name: crossfade-progress;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+    }
+
+    @keyframes indeterminate {
+      0% { left: -35%; }
+      100% { left: 100%; }
+    }
+
+    @keyframes crossfade-progress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .queue-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 0;
+    }
+
+    .queue-line > span {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .queue-line svg {
+      width: 16px;
+      height: 16px;
+      color: var(--teal);
+    }
+
+    .queue-line .text-button {
+      min-height: 30px;
+      font-size: 12px;
+      padding: 0 10px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .spinner,
+      .status-pulse,
+      .transition-box[data-mode="loading"] .transition-bar > span {
+        animation-duration: 3s;
+      }
+    }
+
     /* ---------- Sound effects panel ---------- */
 
     .sfx-dock {
@@ -1397,9 +1618,16 @@
           </div>
         </div>
         <div class="top-actions">
-          <button class="text-button danger" id="clear-tracks-button" type="button">
+          <button class="text-button primary play-mode" id="play-order-button" type="button" aria-pressed="false">
+            <i data-lucide="list-ordered"></i>
+            <span id="play-order-label">Tocar em ordem</span>
+          </button>
+          <button class="text-button play-mode" id="play-shuffle-button" type="button" aria-pressed="false">
+            <i data-lucide="shuffle"></i>
+            <span id="play-shuffle-label">Aleatório</span>
+          </button>
+          <button class="icon-button danger" id="clear-tracks-button" type="button" title="Limpar faixas desta playlist" aria-label="Limpar faixas desta playlist">
             <i data-lucide="trash-2"></i>
-            Limpar faixas
           </button>
         </div>
       </header>
@@ -1420,8 +1648,9 @@
     <aside class="right-panel">
       <section class="tool-panel current-box">
         <h3><i data-lucide="radio"></i> Tocando agora</h3>
-        <div class="youtube-shell" id="youtube-shell">
+        <div class="youtube-shell" id="youtube-shell" data-front="0">
           <div id="youtube-player"></div>
+          <div id="youtube-player-b"></div>
         </div>
         <div class="audio-shell" id="audio-shell" aria-hidden="true">
           <i data-lucide="audio-waveform"></i>
@@ -1439,21 +1668,31 @@
               <i data-lucide="pause" id="pause-button-icon"></i>
               <span id="pause-button-label">Pausar</span>
             </button>
+            <button class="icon-button hidden" id="next-button" type="button" title="Próxima da fila" aria-label="Próxima da fila">
+              <i data-lucide="skip-forward"></i>
+            </button>
             <button class="text-button danger" id="stop-button" type="button">
               <i data-lucide="square"></i>
               Parar
             </button>
           </div>
         </div>
-        <div class="mixer-grid" aria-label="Mixer">
-          <div class="meter">
-            <label for="master-volume">Volume geral <span id="volume-value">82%</span></label>
-            <input id="master-volume" type="range" min="0" max="100" step="1">
+        <div class="transition-box hidden" id="transition-box" role="status" aria-live="polite">
+          <div class="transition-head">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="transition-label" id="transition-label">Carregando próxima</span>
           </div>
-          <div class="meter">
-            <label for="fade-duration">Fade <span id="fade-value">1.8s</span></label>
-            <input id="fade-duration" type="range" min="0" max="6000" step="100">
-          </div>
+          <div class="transition-detail" id="transition-detail"></div>
+          <div class="transition-bar" aria-hidden="true"><span id="transition-bar"></span></div>
+        </div>
+        <div class="queue-line hidden" id="queue-line">
+          <i data-lucide="list-music"></i>
+          <span id="queue-label"></span>
+          <button class="text-button" id="queue-end-button" type="button" title="Sair da fila (a música atual continua)">Sair da fila</button>
+        </div>
+        <div class="meter" aria-label="Mixer">
+          <label for="master-volume">Volume geral <span id="volume-value">82%</span></label>
+          <input id="master-volume" type="range" min="0" max="100" step="1">
         </div>
         <div class="youtube-status" id="youtube-status" data-state="idle">
           <div class="youtube-status-main">
@@ -1582,9 +1821,19 @@
       pauseButton: document.querySelector("#pause-button"),
       stopButton: document.querySelector("#stop-button"),
       masterVolume: document.querySelector("#master-volume"),
-      fadeDuration: document.querySelector("#fade-duration"),
+      playOrderButton: document.querySelector("#play-order-button"),
+      playOrderLabel: document.querySelector("#play-order-label"),
+      playShuffleButton: document.querySelector("#play-shuffle-button"),
+      playShuffleLabel: document.querySelector("#play-shuffle-label"),
+      nextButton: document.querySelector("#next-button"),
+      queueLine: document.querySelector("#queue-line"),
+      queueLabel: document.querySelector("#queue-label"),
+      queueEndButton: document.querySelector("#queue-end-button"),
+      transitionBox: document.querySelector("#transition-box"),
+      transitionLabel: document.querySelector("#transition-label"),
+      transitionDetail: document.querySelector("#transition-detail"),
+      transitionBar: document.querySelector("#transition-bar"),
       volumeValue: document.querySelector("#volume-value"),
-      fadeValue: document.querySelector("#fade-value"),
       exportList: document.querySelector("#export-list"),
       exportButton: document.querySelector("#export-button"),
       copyButton: document.querySelector("#copy-button"),
@@ -1616,8 +1865,17 @@
 
     let state = loadState();
     let current = { trackId: null, type: null, playing: false };
-    let ytPlayer = null;
+    let ytPlayer = null; // player do YouTube da faixa ativa
+    let ytPlayers = [];
+    const ytLoadWaits = new Map();
     let ytReady = false;
+    const LOAD_TIMEOUT_MS = 25000;
+    let loadToken = 0;
+    let pending = null; // { trackId, type, player? } — próxima faixa carregando
+    let fadeInTrackId = null;
+    let transitionKey = "";
+    const fadingEngines = new Set(); // faixas anteriores saindo em fade
+    let queue = null; // { playlistId, mode: "order" | "shuffle", order, currentId, advancingFrom, failures }
     let ytWaiters = [];
     let ytApiRequested = false;
     let ytApiFailed = false;
@@ -1630,38 +1888,67 @@
 
     window.onYouTubeIframeAPIReady = () => createYoutubePlayer();
 
+    // Dois players do YouTube: enquanto um toca, o outro carrega a próxima música.
     function createYoutubePlayer() {
-      if (ytPlayer || !window.YT?.Player) return;
-      ytPlayer = new YT.Player("youtube-player", {
-        host: YOUTUBE_EMBED_HOST,
-        width: "100%",
-        height: "100%",
-        playerVars: getYoutubePlayerVars({
-          controls: 0,
-          disablekb: 1
-        }),
-        events: {
-          onReady: (event) => {
-            ytReady = true;
-            patchYoutubeIframe(event.target);
-            renderYoutubeSessionStatus();
-            settleYoutubeWaiters();
-          },
-          onStateChange: (event) => {
-            if (event.data === YT.PlayerState.ENDED && current.type === "youtube") {
-              const track = findTrack(current.trackId);
-              if (track?.loop) {
-                track.time = 0;
-                ytPlayer.seekTo(0, true);
-                ytPlayer.playVideo();
-              } else {
-                handleTrackEnded();
+      if (ytPlayers.length || !window.YT?.Player) return;
+      let readyCount = 0;
+      ["youtube-player", "youtube-player-b"].forEach((elementId) => {
+        const player = new YT.Player(elementId, {
+          host: YOUTUBE_EMBED_HOST,
+          width: "100%",
+          height: "100%",
+          playerVars: getYoutubePlayerVars({
+            controls: 0,
+            disablekb: 1
+          }),
+          events: {
+            onReady: (event) => {
+              patchYoutubeIframe(event.target);
+              readyCount += 1;
+              if (readyCount === 2) {
+                ytReady = true;
+                renderYoutubeSessionStatus();
+                settleYoutubeWaiters();
               }
-            }
-          },
-          onError: (event) => handleYoutubeError(event.data, findTrack(current.trackId)?.title || "YouTube")
-        }
+            },
+            onStateChange: (event) => handleYoutubeState(player, event.data),
+            onError: (event) => handleYoutubePlayerError(player, event.data)
+          }
+        });
+        ytPlayers.push(player);
       });
+      ytPlayer = ytPlayers[0];
+    }
+
+    function handleYoutubeState(player, data) {
+      const wait = ytLoadWaits.get(player);
+      if (wait && data === YT.PlayerState.PLAYING) {
+        ytLoadWaits.delete(player);
+        wait.resolve();
+        return;
+      }
+      if (data !== YT.PlayerState.ENDED) return;
+      if (player !== ytPlayer || current.type !== "youtube") return;
+      const track = findTrack(current.trackId);
+      if (track?.loop) {
+        track.time = 0;
+        player.seekTo(0, true);
+        player.playVideo();
+      } else {
+        handleTrackEnded();
+      }
+    }
+
+    function handleYoutubePlayerError(player, code) {
+      const wait = ytLoadWaits.get(player);
+      if (wait) {
+        ytLoadWaits.delete(player);
+        wait.reject(new Error(getYoutubeErrorMessage(code, wait.title)));
+        return;
+      }
+      if (player === ytPlayer && current.type === "youtube") {
+        handleYoutubeError(code, findTrack(current.trackId)?.title || "YouTube");
+      }
     }
 
     dom.playlistForm.addEventListener("submit", (event) => {
@@ -1764,9 +2051,8 @@
         }
         if (!confirm(`Excluir "${playlist.name}"?`)) return;
         const ids = new Set(playlist.tracks.map((track) => track.id));
-        if (current.trackId && ids.has(current.trackId)) {
-          stopActive();
-        }
+        forgetTracks(ids);
+        if (queue?.playlistId === id) queue = null;
         state.playlists = state.playlists.filter((item) => item.id !== id);
         if (state.selectedPlaylistId === id) {
           state.selectedPlaylistId = state.playlists[0].id;
@@ -1812,6 +2098,8 @@
         if (!confirm(`Remover "${track.title}"?`)) return;
         if (current.trackId === track.id) {
           stopActive();
+        } else {
+          forgetTracks(new Set([track.id]));
         }
         for (const playlist of state.playlists) {
           playlist.tracks = playlist.tracks.filter((item) => item.id !== track.id);
@@ -2014,11 +2302,14 @@
       queueSave();
     });
 
-    dom.fadeDuration.addEventListener("input", () => {
-      state.fadeMs = Number(dom.fadeDuration.value);
-      dom.fadeValue.textContent = `${(state.fadeMs / 1000).toFixed(1)}s`;
-      queueSave();
+    dom.playOrderButton.addEventListener("click", () => startQueue("order"));
+    dom.playShuffleButton.addEventListener("click", () => startQueue("shuffle"));
+    dom.nextButton.addEventListener("click", () => {
+      if (!queue) return;
+      if (current.trackId) queue.currentId = current.trackId;
+      advanceQueue();
     });
+    dom.queueEndButton.addEventListener("click", endQueue);
 
     dom.exportButton.addEventListener("click", () => {
       dom.exportOutput.value = buildExportText();
@@ -2068,6 +2359,7 @@
       if (current.playing) {
         saveCurrentTime(false);
         syncTimeViews();
+        maybePreloadQueueNext();
       }
       if (sfxPlayers.size) {
         saveSfxTimes(false);
@@ -2331,9 +2623,9 @@
       `;
 
       dom.masterVolume.value = state.masterVolume;
-      dom.fadeDuration.value = state.fadeMs;
       dom.volumeValue.textContent = `${state.masterVolume}%`;
-      dom.fadeValue.textContent = `${(state.fadeMs / 1000).toFixed(1)}s`;
+      renderQueueControls();
+      renderTransition();
       renderNowPlaying();
       renderSfx();
       renderYoutubeNotice();
@@ -2352,12 +2644,8 @@
       if (!confirm(`Remover ${label} de "${playlist.name}"?`)) return;
 
       const ids = new Set(playlist.tracks.map((track) => track.id));
-      if (current.trackId && ids.has(current.trackId)) {
-        ++switchToken;
-        pauseEngine();
-        seekEngine(0);
-        current = { trackId: null, type: null, playing: false };
-      }
+      forgetTracks(ids);
+      if (queue?.playlistId === playlist.id) queue = null;
       playlist.tracks = [];
       saveState();
       render();
@@ -2371,6 +2659,9 @@
       }
       if (!confirm("Apagar todas as playlists, músicas e efeitos sonoros e voltar o site ao zero?")) return;
 
+      cancelPending();
+      stopFadingEngines();
+      queue = null;
       ++switchToken;
       pauseEngine();
       seekEngine(0);
@@ -2420,17 +2711,40 @@
       dom.sfxDock.style.width = "";
     }
 
+    function getTrackStatus(trackId) {
+      if (pending?.trackId === trackId) return { key: "loading", label: "Carregando…" };
+      const fadingOut = [...fadingEngines].some((engine) => engine.trackId === trackId && !engine.cancelled);
+      if (fadingOut) return { key: "fading-out", label: "Saindo (fade)" };
+      if (current.trackId === trackId) {
+        if (fadeInTrackId === trackId && current.playing) return { key: "fading-in", label: "Entrando (fade)" };
+        if (current.playing) {
+          return pending
+            ? { key: "playing", label: "Tocando — esperando a próxima" }
+            : { key: "playing", label: "Tocando" };
+        }
+        return { key: "paused", label: "Pausada" };
+      }
+      return null;
+    }
+
     function trackTemplate(track) {
       const isCurrent = current.trackId === track.id;
       const isPlaying = isCurrent && current.playing;
+      const status = getTrackStatus(track.id);
+      const isLoading = status?.key === "loading";
       const pct = track.duration ? clamp((track.time / track.duration) * 100, 0, 100) : 0;
       const sliderMax = getSliderMax(track);
+      const playLabel = isLoading ? "Cancelar carregamento" : (isPlaying ? "Pausar" : "Tocar");
+      const playIcon = isLoading
+        ? `<span class="spinner" aria-hidden="true"></span>`
+        : `<i data-lucide="${isPlaying ? "pause" : "play"}"></i>`;
       return `
-        <article class="track-card ${isPlaying ? "is-playing" : ""}" data-track-id="${escapeAttr(track.id)}">
-          <button class="play-button" type="button" data-action="play-track" data-id="${escapeAttr(track.id)}" title="${isPlaying ? "Pausar" : "Tocar"}" aria-label="${isPlaying ? "Pausar" : "Tocar"} ${escapeAttr(track.title)}">
-            <i data-lucide="${isPlaying ? "pause" : "play"}"></i>
+        <article class="track-card ${isPlaying ? "is-playing" : ""} ${status ? `is-${status.key}` : ""}" data-track-id="${escapeAttr(track.id)}">
+          <button class="play-button" type="button" data-action="play-track" data-id="${escapeAttr(track.id)}" title="${playLabel}" aria-label="${playLabel} ${escapeAttr(track.title)}">
+            ${playIcon}
           </button>
           <div class="track-meta">
+            ${status ? `<span class="track-status" data-status="${status.key}">${status.key === "loading" || status.key.startsWith("fading") ? `<span class="status-pulse" aria-hidden="true"></span>` : ""}${escapeHtml(status.label)}</span>` : ""}
             <p class="track-title" title="Clique duplo para renomear">${escapeHtml(track.title)}</p>
             <div class="track-url">${escapeHtml(track.url)}</div>
           </div>
@@ -2470,117 +2784,275 @@
       `;
     }
 
-    async function playTrack(trackId) {
+    // Troca de faixa: a atual continua tocando enquanto a próxima carrega.
+    // Só quando a próxima já está tocando (em volume 0) começa o crossfade.
+    async function playTrack(trackId, options = {}) {
       const track = findTrack(trackId);
       if (!track) return;
 
-      if (current.trackId === trackId && current.playing) {
-        await pauseActive(true);
+      if (pending?.trackId === trackId) {
+        cancelPending();
+        render();
+        toast("Carregamento cancelado.");
         return;
       }
 
-      const token = ++switchToken;
-      const shouldCrossfade = current.trackId
-        && current.playing
-        && !(current.type === "youtube" && track.type === "youtube");
-      const previousEngine = shouldCrossfade ? detachActiveEngineForCrossfade() : null;
-
-      if (!shouldCrossfade) {
-        await fadeOutCurrent(token);
-        if (token !== switchToken) {
-          stopCapturedEngine(previousEngine);
+      if (current.trackId === trackId) {
+        if (pending) {
+          cancelPending();
+          render();
+          toast("Troca cancelada.");
           return;
         }
-      }
-
-      current = { trackId, type: track.type, playing: true };
-      renderNowPlaying();
-
-      try {
-        if (track.type === "youtube") {
-          await startYoutube(track);
+        if (current.playing) {
+          await pauseActive(true);
         } else {
-          await startAudio(track);
+          await resumeActive();
         }
-        if (token !== switchToken) {
-          stopCapturedEngine(previousEngine, token);
-          return;
-        }
-        const fadeIn = fadeTo(getTrackOutputVolume(track), state.fadeMs, token);
-        const fadeOut = previousEngine
-          ? fadeEngineTo(previousEngine, 0, state.fadeMs, token).then(() => stopCapturedEngine(previousEngine, token))
-          : Promise.resolve();
-        await Promise.all([fadeIn, fadeOut]);
-        syncTimeViews();
-        render();
-      } catch (error) {
-        stopCapturedEngine(previousEngine, token);
-        pauseEngine();
-        if (current.type === "audio") audio.removeAttribute("src");
-        current = { trackId: null, type: null, playing: false };
-        renderNowPlaying();
-        toast(error.message || "Não foi possível tocar essa música.");
+        return;
       }
+
+      if (!options.fromQueue) syncQueueWithManualPick(trackId);
+
+      cancelPending();
+      const loadId = ++loadToken;
+      pending = { trackId, type: track.type, player: null };
+      render();
+
+      let engine = null;
+      try {
+        engine = track.type === "youtube"
+          ? await prepareYoutubeEngine(track, loadId)
+          : await prepareAudioEngine(track, loadId);
+      } catch (error) {
+        if (loadId !== loadToken) return;
+        pending = null;
+        render();
+        if (error?.cancelled) return;
+        toast(error.message || "Não foi possível tocar essa música.");
+        if (options.fromQueue) handleQueueFailure(trackId);
+        return;
+      }
+
+      if (loadId !== loadToken) {
+        releaseEngine(engine);
+        return;
+      }
+
+      // A próxima já está tocando em silêncio: troca e faz o crossfade.
+      const token = ++switchToken;
+      const previous = detachActiveEngine();
+      if (previous && options.fromEnd) {
+        const previousTrack = findTrack(previous.trackId);
+        if (previousTrack) previousTrack.time = 0;
+      }
+
+      if (engine.type === "audio") {
+        audio = engine.node;
+      } else {
+        ytPlayer = engine.player;
+      }
+      current = { trackId, type: track.type, playing: true };
+      pending = null;
+      fadeInTrackId = trackId;
+      if (queue) {
+        queue.currentId = trackId;
+        queue.advancingFrom = null;
+        queue.failures = 0;
+      }
+      saveState();
+      render();
+
+      if (previous) fadeOutAndStop(previous, state.fadeMs);
+      await fadeTo(getTrackOutputVolume(track), state.fadeMs, token);
+      if (fadeInTrackId === trackId) fadeInTrackId = null;
+      syncTimeViews();
+      render();
     }
 
-    async function startAudio(track) {
-      dom.youtubeShell.classList.remove("is-visible");
-      dom.audioShell.classList.remove("is-hidden");
-      dom.audioShell.classList.remove("is-youtube");
-      audio.src = track.url;
-      audio.currentTime = Math.max(0, Number(track.time || 0));
-      audio.volume = 0;
-      audio.loop = Boolean(track.loop);
-      await audio.play();
+    async function prepareAudioEngine(track, loadId) {
+      const node = createMainAudio();
+      node.src = track.url;
+      try { node.currentTime = Math.max(0, Number(track.time || 0)); } catch {}
+      node.volume = 0;
+      node.loop = Boolean(track.loop);
+      const engine = { type: "audio", node, trackId: track.id };
+      try {
+        await withTimeout(node.play(), LOAD_TIMEOUT_MS, `"${track.title}" demorou demais para carregar.`);
+      } catch (error) {
+        releaseEngine(engine);
+        throw error;
+      }
+      if (loadId !== loadToken) {
+        releaseEngine(engine);
+        throw cancelledError();
+      }
+      return engine;
     }
 
-    async function startYoutube(track) {
+    async function prepareYoutubeEngine(track, loadId) {
       if (isFilePage) {
         renderYoutubeNotice(youtubeLocalMessage);
         throw new Error(youtubeLocalMessage);
       }
-      audio.pause();
-      audio.removeAttribute("src");
-      dom.audioShell.classList.remove("is-hidden");
-      dom.audioShell.classList.add("is-youtube");
-      dom.youtubeShell.classList.add("is-visible");
       await ensureYoutubeReady();
-      patchYoutubeIframe(ytPlayer);
-      ytPlayer.setVolume(0);
-      ytPlayer.loadVideoById({ videoId: track.videoId, startSeconds: Math.max(0, Number(track.time || 0)) });
-      ytPlayer.playVideo();
+      if (loadId !== loadToken) throw cancelledError();
+
+      const player = pickYoutubeDeck();
+      if (pending) pending.player = player;
+      renderNowPlaying();
+      patchYoutubeIframe(player);
+      try {
+        player.mute();
+        player.setVolume(0);
+      } catch {}
+
+      const playing = new Promise((resolve, reject) => {
+        ytLoadWaits.set(player, { resolve, reject, title: track.title, loadId });
+      });
+      player.loadVideoById({ videoId: track.videoId, startSeconds: Math.max(0, Number(track.time || 0)) });
+      player.playVideo();
+
+      const engine = { type: "youtube", player, trackId: track.id };
+      try {
+        await withTimeout(playing, LOAD_TIMEOUT_MS, `"${track.title}" demorou demais para carregar.`);
+      } catch (error) {
+        // Só limpa a espera se ainda for desta carga (o mesmo player pode já estar carregando outra).
+        if (ytLoadWaits.get(player)?.loadId === loadId) ytLoadWaits.delete(player);
+        releaseEngine(engine);
+        throw error;
+      }
+      if (loadId !== loadToken) {
+        releaseEngine(engine);
+        throw cancelledError();
+      }
+      try {
+        player.setVolume(0);
+        player.unMute();
+      } catch {}
+      return engine;
     }
 
-    function detachActiveEngineForCrossfade() {
-      if (!current.trackId) return null;
-      saveCurrentTime(true);
-
-      if (current.type === "audio") {
-        const previousAudio = audio;
-        audio = createMainAudio();
-        return {
-          type: "audio",
-          node: previousAudio,
-          volume: previousAudio.volume || 0
-        };
+    // Escolhe o player do YouTube que não está tocando a faixa ativa.
+    function pickYoutubeDeck() {
+      const inUse = (player) => current.trackId && current.type === "youtube" && player === ytPlayer;
+      const candidates = ytPlayers.filter((player) => !inUse(player));
+      const free = candidates.find((player) => !findFadingEngine(player));
+      if (free) return free;
+      const busy = candidates[0];
+      const fading = findFadingEngine(busy);
+      if (fading) {
+        fading.cancelled = true;
+        fadingEngines.delete(fading);
       }
+      try { busy.pauseVideo(); } catch {}
+      return busy;
+    }
 
-      if (current.type === "youtube" && ytPlayer && ytReady) {
-        return {
-          type: "youtube",
-          player: ytPlayer,
-          volume: getYoutubeVolume()
-        };
+    function findFadingEngine(player) {
+      for (const engine of fadingEngines) {
+        if (engine.type === "youtube" && engine.player === player) return engine;
       }
-
       return null;
     }
 
+    function cancelPending() {
+      if (!pending) return;
+      loadToken += 1;
+      const player = pending.player;
+      if (player) {
+        const wait = ytLoadWaits.get(player);
+        if (wait) {
+          ytLoadWaits.delete(player);
+          wait.reject(cancelledError());
+        }
+      }
+      pending = null;
+    }
+
+    function cancelledError() {
+      const error = new Error("cancelado");
+      error.cancelled = true;
+      return error;
+    }
+
+    function withTimeout(promise, ms, message) {
+      let timer = null;
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error(message)), ms);
+        })
+      ]).finally(() => clearTimeout(timer));
+    }
+
+    // Solta a faixa ativa para ela sair em fade. Se estava pausada, só para.
+    function detachActiveEngine() {
+      if (!current.trackId) return null;
+      const wasPlaying = current.playing;
+      // Pausada já salvou o tempo; terminada já voltou a 0.
+      if (wasPlaying) saveCurrentTime(true);
+      let engine = null;
+      if (current.type === "audio") {
+        engine = { type: "audio", node: audio, trackId: current.trackId };
+      } else if (current.type === "youtube" && ytPlayer) {
+        engine = { type: "youtube", player: ytPlayer, trackId: current.trackId };
+      }
+      current = { trackId: null, type: null, playing: false };
+      if (!engine) return null;
+      if (!wasPlaying) {
+        releaseEngine(engine);
+        return null;
+      }
+      return engine;
+    }
+
+    async function fadeOutAndStop(engine, duration) {
+      engine.cancelled = false;
+      fadingEngines.add(engine);
+      render();
+      await fadeEngineTo(engine, 0, duration, () => engine.cancelled);
+      if (!engine.cancelled) releaseEngine(engine);
+      fadingEngines.delete(engine);
+      render();
+    }
+
+    function stopFadingEngines() {
+      for (const engine of fadingEngines) {
+        engine.cancelled = true;
+        releaseEngine(engine);
+      }
+      fadingEngines.clear();
+    }
+
+    function releaseEngine(engine) {
+      if (!engine) return;
+      if (engine.type === "audio" && engine.node) {
+        if (engine.node === audio && current.type === "audio") return;
+        engine.node.pause();
+        engine.node.removeAttribute("src");
+        try { engine.node.load(); } catch {}
+      }
+      if (engine.type === "youtube" && engine.player) {
+        if (engine.player === ytPlayer && current.type === "youtube" && current.trackId) return;
+        if (pending?.player === engine.player) return;
+        try {
+          engine.player.pauseVideo();
+          engine.player.unMute();
+        } catch {}
+      }
+    }
+
     async function pauseActive(withFade) {
-      if (!current.trackId) return;
+      cancelPending();
+      if (!current.trackId) {
+        render();
+        return;
+      }
       const token = ++switchToken;
       saveCurrentTime(true);
       if (withFade) await fadeTo(0, Math.min(state.fadeMs, 1200), token);
+      if (token !== switchToken) return;
       pauseEngine();
       current.playing = false;
       saveState();
@@ -2610,8 +3082,8 @@
           ytPlayer.setVolume(0);
           ytPlayer.playVideo();
         }
-        await fadeTo(getTrackOutputVolume(track), state.fadeMs, token);
         render();
+        await fadeTo(getTrackOutputVolume(track), state.fadeMs, token);
         toast("Tocando.");
       } catch (error) {
         current.playing = false;
@@ -2620,18 +3092,14 @@
       }
     }
 
-    async function fadeOutCurrent(token) {
-      if (!current.trackId) return;
-      saveCurrentTime(true);
-      if (current.playing) {
-        await fadeTo(0, Math.min(state.fadeMs, 1200), token);
-      }
-      pauseEngine();
-      current = { trackId: null, type: null, playing: false };
-    }
-
     function stopActive() {
-      if (!current.trackId) return;
+      cancelPending();
+      stopFadingEngines();
+      queue = null;
+      if (!current.trackId) {
+        render();
+        return;
+      }
       const track = findTrack(current.trackId);
       if (track) track.time = 0;
       ++switchToken;
@@ -2641,6 +3109,17 @@
       saveState();
       render();
       toast("Parado.");
+    }
+
+    // Para tudo sem mensagem (usado ao apagar faixas/playlists).
+    function forgetTracks(ids) {
+      if (pending && ids.has(pending.trackId)) cancelPending();
+      if (current.trackId && ids.has(current.trackId)) {
+        ++switchToken;
+        pauseEngine();
+        seekEngine(0);
+        current = { trackId: null, type: null, playing: false };
+      }
     }
 
     function pauseEngine() {
@@ -2666,10 +3145,12 @@
     }
 
     function stopYoutube() {
-      if (ytPlayer && ytReady) {
+      ytLoadWaits.clear();
+      for (const player of ytPlayers) {
         try {
-          ytPlayer.pauseVideo();
-          ytPlayer.seekTo(0, true);
+          player.pauseVideo();
+          player.seekTo(0, true);
+          player.unMute();
         } catch {}
       }
     }
@@ -2686,6 +3167,129 @@
       current.playing = false;
       saveState();
       render();
+      if (queue && !pending) advanceQueue({ fromEnd: true });
+    }
+
+    // ---------- Fila: tocar em ordem / aleatório ----------
+
+    function startQueue(mode) {
+      const playlist = getSelectedPlaylist();
+      if (!playlist?.tracks.length) {
+        toast("Essa playlist não tem músicas.");
+        return;
+      }
+      const ids = playlist.tracks.map((track) => track.id);
+      const order = mode === "shuffle" ? shuffleIds(ids) : ids;
+      queue = { playlistId: playlist.id, mode, order, currentId: null, advancingFrom: null, failures: 0 };
+      const firstId = order[0];
+      if (firstId === current.trackId) {
+        queue.currentId = firstId;
+        if (!current.playing) resumeActive();
+        render();
+      } else {
+        playTrack(firstId, { fromQueue: true });
+      }
+      toast(mode === "shuffle" ? `Tocando "${playlist.name}" em ordem aleatória.` : `Tocando "${playlist.name}" em ordem.`);
+    }
+
+    function endQueue() {
+      queue = null;
+      render();
+      toast("Fila encerrada. A música atual continua.");
+    }
+
+    function syncQueueWithManualPick(trackId) {
+      if (!queue) return;
+      const playlist = getPlaylist(queue.playlistId);
+      if (!playlist?.tracks.some((track) => track.id === trackId)) queue = null;
+    }
+
+    function getQueueIds() {
+      if (!queue) return [];
+      const playlist = getPlaylist(queue.playlistId);
+      if (!playlist) return [];
+      const live = playlist.tracks.map((track) => track.id);
+      if (queue.mode === "order") return live;
+      const liveSet = new Set(live);
+      const order = queue.order.filter((id) => liveSet.has(id));
+      live.forEach((id) => {
+        if (!order.includes(id)) order.push(id);
+      });
+      queue.order = order;
+      return order;
+    }
+
+    function getNextQueueTrackId() {
+      const ids = getQueueIds();
+      if (!ids.length) return null;
+      const index = ids.indexOf(queue.currentId);
+      if (index + 1 < ids.length) return ids[index + 1];
+      if (queue.mode === "shuffle") {
+        queue.order = shuffleIds(ids, ids[ids.length - 1]);
+        return queue.order[0];
+      }
+      return ids[0];
+    }
+
+    function advanceQueue(options = {}) {
+      if (!queue) return;
+      const nextId = getNextQueueTrackId();
+      if (!nextId) {
+        queue = null;
+        render();
+        return;
+      }
+      if (nextId === current.trackId) {
+        // Fila com uma música só: recomeça.
+        const track = findTrack(nextId);
+        if (track) track.time = 0;
+        queue.advancingFrom = null;
+        seekEngine(0);
+        if (!current.playing) resumeActive();
+        else if (current.type === "youtube" && ytPlayer) ytPlayer.playVideo();
+        return;
+      }
+      playTrack(nextId, { fromQueue: true, fromEnd: Boolean(options.fromEnd) });
+    }
+
+    function handleQueueFailure(trackId) {
+      if (!queue) return;
+      queue.failures = (queue.failures || 0) + 1;
+      if (queue.failures >= getQueueIds().length) {
+        queue = null;
+        render();
+        return;
+      }
+      queue.currentId = trackId;
+      advanceQueue({ fromEnd: !current.playing });
+    }
+
+    // Começa a carregar a próxima da fila um pouco antes do fim, para emendar com crossfade.
+    function maybePreloadQueueNext() {
+      if (!queue || pending || !current.playing || !current.trackId) return;
+      if (queue.advancingFrom === current.trackId) return;
+      const track = findTrack(current.trackId);
+      if (!track || track.loop) return;
+      const duration = getActiveDuration();
+      const time = getActiveTime();
+      if (!duration || duration < 8) return;
+      const lead = state.fadeMs / 1000 + 3;
+      if (duration - time <= lead) {
+        queue.advancingFrom = current.trackId;
+        advanceQueue({ fromEnd: true });
+      }
+    }
+
+    function shuffleIds(ids, avoidFirst) {
+      const list = ids.slice();
+      for (let i = list.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      if (avoidFirst && list.length > 1 && list[0] === avoidFirst) {
+        [list[0], list[1]] = [list[1], list[0]];
+      }
+      return list;
     }
 
     function saveCurrentTime(force) {
@@ -2732,7 +3336,7 @@
         }
       });
       node.addEventListener("ended", () => {
-        if (node === audio) handleTrackEnded();
+        if (node === audio && current.type === "audio") handleTrackEnded();
       });
       node.addEventListener("loadedmetadata", () => {
         if (node !== audio || current.type !== "audio") return;
@@ -2756,22 +3360,22 @@
       }
       const started = performance.now();
       await new Promise((resolve) => {
-        function frame(now) {
+        const step = () => {
           if (token !== switchToken) {
             resolve();
             return;
           }
-          const pct = clamp((now - started) / duration, 0, 1);
+          const pct = clamp((performance.now() - started) / duration, 0, 1);
           const eased = pct < 0.5 ? 2 * pct * pct : 1 - Math.pow(-2 * pct + 2, 2) / 2;
           setActiveVolume(start + (end - start) * eased);
-          if (pct < 1) requestAnimationFrame(frame);
+          if (pct < 1) setTimeout(step, 30);
           else resolve();
-        }
-        requestAnimationFrame(frame);
+        };
+        step();
       });
     }
 
-    async function fadeEngineTo(engine, target, duration, token) {
+    async function fadeEngineTo(engine, target, duration, isCancelled) {
       if (!engine) return;
       const start = getCapturedEngineVolume(engine);
       const end = clamp(target, 0, 1);
@@ -2781,18 +3385,19 @@
       }
       const started = performance.now();
       await new Promise((resolve) => {
-        function frame(now) {
-          if (token !== switchToken) {
+        // setTimeout em vez de requestAnimationFrame: continua rodando com a aba em segundo plano.
+        const step = () => {
+          if (isCancelled()) {
             resolve();
             return;
           }
-          const pct = clamp((now - started) / duration, 0, 1);
+          const pct = clamp((performance.now() - started) / duration, 0, 1);
           const eased = pct < 0.5 ? 2 * pct * pct : 1 - Math.pow(-2 * pct + 2, 2) / 2;
           setCapturedEngineVolume(engine, start + (end - start) * eased);
-          if (pct < 1) requestAnimationFrame(frame);
+          if (pct < 1) setTimeout(step, 30);
           else resolve();
-        }
-        requestAnimationFrame(frame);
+        };
+        step();
       });
     }
 
@@ -2809,21 +3414,6 @@
       }
       if (engine?.type === "youtube" && engine.player && typeof engine.player.setVolume === "function") {
         engine.player.setVolume(Math.round(safe * 100));
-      }
-    }
-
-    function stopCapturedEngine(engine, token) {
-      if (!engine) return;
-      if (engine.type === "audio" && engine.node) {
-        engine.node.pause();
-        engine.node.removeAttribute("src");
-      }
-      if (engine.type === "youtube" && engine.player) {
-        if (token !== undefined && token !== switchToken && current.type === "youtube") return;
-        try {
-          engine.player.pauseVideo();
-          engine.player.seekTo(0, true);
-        } catch {}
       }
     }
 
@@ -3056,6 +3646,84 @@
       dom.youtubeShell.classList.toggle("is-visible", track.type === "youtube");
       dom.audioShell.classList.remove("is-hidden");
       dom.audioShell.classList.toggle("is-youtube", track.type === "youtube");
+      updateYoutubeFront();
+    }
+
+    // Mostra o vídeo da faixa ativa; se a ativa não é YouTube, mostra o que está carregando.
+    function updateYoutubeFront() {
+      const activeYoutube = current.trackId && current.type === "youtube";
+      const pendingYoutube = pending?.type === "youtube" && pending.player;
+      if (pendingYoutube && !activeYoutube) {
+        dom.youtubeShell.classList.add("is-visible");
+        dom.audioShell.classList.add("is-youtube");
+      }
+      const front = activeYoutube ? ytPlayer : (pendingYoutube ? pending.player : ytPlayer);
+      const index = ytPlayers.indexOf(front);
+      dom.youtubeShell.dataset.front = String(index < 0 ? 0 : index);
+    }
+
+    function renderQueueControls() {
+      const selected = getSelectedPlaylist();
+      const hasTracks = Boolean(selected?.tracks.length);
+      const queueHere = queue && queue.playlistId === selected?.id;
+      const ids = queue ? getQueueIds() : [];
+      const position = queue ? Math.max(1, ids.indexOf(queue.currentId) + 1) : 0;
+
+      dom.playOrderButton.disabled = !hasTracks;
+      dom.playShuffleButton.disabled = !hasTracks;
+      const orderActive = Boolean(queueHere && queue.mode === "order");
+      const shuffleActive = Boolean(queueHere && queue.mode === "shuffle");
+      dom.playOrderButton.classList.toggle("is-active", orderActive);
+      dom.playShuffleButton.classList.toggle("is-active", shuffleActive);
+      dom.playOrderButton.setAttribute("aria-pressed", String(orderActive));
+      dom.playShuffleButton.setAttribute("aria-pressed", String(shuffleActive));
+      dom.playOrderLabel.textContent = orderActive ? `Em ordem · ${position}/${ids.length}` : "Tocar em ordem";
+      dom.playShuffleLabel.textContent = shuffleActive ? `Aleatório · ${position}/${ids.length}` : "Aleatório";
+      dom.playOrderButton.title = orderActive ? "Recomeçar do início, em ordem" : "Tocar a playlist em ordem";
+      dom.playShuffleButton.title = shuffleActive ? "Sortear outra ordem" : "Tocar a playlist em ordem aleatória";
+
+      dom.nextButton.classList.toggle("hidden", !queue);
+      dom.queueLine.classList.toggle("hidden", !queue);
+      if (queue) {
+        const playlist = getPlaylist(queue.playlistId);
+        const mode = queue.mode === "shuffle" ? "Aleatório" : "Em ordem";
+        dom.queueLabel.textContent = `${mode} · ${position} de ${ids.length} · ${playlist?.name || "Playlist"}`;
+      }
+    }
+
+    // Caixa que explica a troca: "Carregando próxima" e depois "Trocando" com barra do fade.
+    function renderTransition() {
+      const fading = [...fadingEngines].filter((engine) => !engine.cancelled);
+      let mode = "";
+      let label = "";
+      let detail = "";
+      if (pending) {
+        const next = findTrack(pending.trackId);
+        mode = "loading";
+        label = current.playing ? "Carregando a próxima — a atual continua tocando" : "Carregando…";
+        detail = next ? next.title : "";
+      } else if (fading.length && current.trackId) {
+        const from = findTrack(fading[fading.length - 1].trackId);
+        const to = findTrack(current.trackId);
+        mode = "crossfade";
+        label = "Trocando com fade";
+        detail = `${from?.title || "Anterior"} → ${to?.title || ""}`;
+      }
+
+      dom.transitionBox.classList.toggle("hidden", !mode);
+      dom.transitionBox.dataset.mode = mode;
+      dom.transitionLabel.textContent = label;
+      dom.transitionDetail.textContent = detail;
+
+      const key = `${mode}|${pending?.trackId || ""}|${current.trackId || ""}`;
+      if (key !== transitionKey) {
+        transitionKey = key;
+        // Reinicia a animação da barra a cada nova etapa.
+        dom.transitionBar.style.animation = "none";
+        void dom.transitionBar.offsetWidth;
+        dom.transitionBar.style.animation = "";
+        dom.transitionBar.style.animationDuration = mode === "crossfade" ? `${Math.max(state.fadeMs, 200)}ms` : "";
+      }
     }
 
     function renderSfx() {
